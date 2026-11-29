@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+# video and full-size track files are never committed
+data/clips/
+data/tracks/
+data/tracks2/
+data/rulebook_index.json
+*.mp4.part

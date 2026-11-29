@@ -1,0 +1,9 @@
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+scikit-learn>=1.4
+matplotlib>=3.8
+opencv-python-headless>=4.9
+pytest>=8.0
+# only needed to run pose on new video (the `extract` command):
+#   pip install rtmlib onnxruntime-gpu     (onnxruntime without -gpu on a machine with no NVIDIA card)

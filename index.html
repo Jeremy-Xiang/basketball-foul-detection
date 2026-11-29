@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basketball Foul Detection | CS 566</title>
+<meta name="description" content="CS 566 project: measuring who initiated contact and when the reaction began in basketball contact plays, from single-camera video.">
+<style>
+:root{--bg:#fbfaf8;--panel:#fff;--ink:#1c1b19;--muted:#5f5b54;--line:#e3dfd8;--accent:#b4491f;--soft:#f6ece6;--code:#f4f2ee;--warn:#fff6dd;--warnline:#e6c96a}
+@media (prefers-color-scheme:dark){:root{--bg:#131211;--panel:#1b1a18;--ink:#eae7e1;--muted:#a29c93;--line:#2f2d2a;--accent:#e58a63;--soft:#2a201c;--code:#211f1c;--warn:#2b2613;--warnline:#6b5a1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+header{padding:60px 0 36px;border-bottom:1px solid var(--line)}
+.sans,nav,h2,table,.btn,.tag,.stat,figcaption,.byline,.kicker,footer{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.kicker{font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:0 0 12px;letter-spacing:-.01em}
+.sub{font-size:clamp(17px,3.2vw,21px);color:var(--muted);margin:0 0 22px;line-height:1.4}
+.byline{font-size:15px;color:var(--muted);margin:0}.byline strong{color:var(--ink);font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:20px;list-style:none;margin:0 auto;padding:12px 18px;max-width:820px;overflow-x:auto;font-size:14px}
+nav a{color:var(--muted);text-decoration:none;white-space:nowrap}nav a:hover{color:var(--accent)}
+section{padding:42px 0;border-bottom:1px solid var(--line)}
+h2{font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
+h3{font-size:21px;margin:30px 0 8px}h3:first-of-type{margin-top:0}
+p{margin:0 0 15px}a{color:var(--accent)}
+ul,ol{margin:0 0 15px;padding-left:22px}li{margin-bottom:6px}
+.lede{font-size:19px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 20px}
+.stat{background:var(--panel);padding:15px 17px}.stat b{display:block;font-size:26px;line-height:1.1;margin-bottom:5px;letter-spacing:-.02em}.stat span{font-size:13px;color:var(--muted);line-height:1.4;display:block}
+table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+figure{margin:20px 0}figure img,figure video{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:7px;line-height:1.45}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.note{background:var(--warn);border:1px solid var(--warnline);border-radius:8px;padding:14px 16px;margin:0 0 18px;font-size:15.5px}
+.tag{display:inline-block;font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:var(--soft);color:var(--accent);margin-bottom:10px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
+.btn{display:inline-block;padding:9px 15px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:3px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;margin:0 0 16px}pre code{background:none;padding:0;font-size:13px;line-height:1.6}
+.chart{width:100%;height:auto;display:block;--s1:#257de0}
+.chart .s1{fill:var(--s1)}.chart .ring{stroke:var(--panel);stroke-width:2}.chart .dot{fill-opacity:.85}
+.chart .lab{font-size:13.5px;fill:var(--ink)}.chart .val{font-size:13.5px;font-weight:600;fill:var(--ink)}.chart .tick{font-size:12px;fill:var(--muted)}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .ref{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
+.chart .whisk{stroke:var(--s1);stroke-width:2;stroke-linecap:round}.chart .med{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+.chart circle:hover,.chart path:hover{fill-opacity:.7}
+@media (prefers-color-scheme:dark){.chart{--s1:#338ced}}
+.plot{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 14px 10px;overflow-x:auto}.plot .chart{min-width:560px}
+.plot h4{font:600 14.5px ui-sans-serif,system-ui,sans-serif;margin:0 0 10px}
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;list-style:none;padding:0;margin:0 0 20px;counter-reset:p}
+.pipe li{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 12px 12px;margin:0;font:13px/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);counter-increment:p}
+.pipe li b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}.pipe li b::before{content:counter(p) "  ";color:var(--accent)}
+.pipe li.gpu{border-color:var(--accent)}
+@media (max-width:640px){.pipe{grid-template-columns:repeat(2,1fr)}}
+.tl{background:var(--soft);border-radius:8px;padding:16px 18px;margin:0 0 6px}.tl p:last-child{margin:0}
+footer{padding:28px 0 50px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="kicker">CS 566 · Computer Vision · UW-Madison · Fall 2026</p>
+<h1>Basketball Foul Detection</h1>
+<p class="sub">Who moved into whom, and did the fall start before the contact? Measuring contact plays from one camera.</p>
+<p class="byline"><strong>Jeremy Xiang</strong>, <strong>Arsalan Ahmad</strong>, <strong>Pranit Reddy</strong>, <strong>Aaron Yan</strong></p>
+</div></header>
+<nav><ul>
+<li><a href="#short">Summary</a></li><li><a href="#motivation">Motivation</a></li><li><a href="#approach">Approach</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#results">Results</a></li><li><a href="#problems">Problems</a></li><li><a href="#reports">Reports</a></li><li><a href="#code">Code</a></li><li><a href="#presentation">Presentation</a></li>
+</ul></nav>
+<main class="wrap">
+
+<section id="short"><h2>The short version</h2>
+<div class="tl">
+<p>We built a pipeline that takes one broadcast clip of a contact play and measures who closed the gap, when the fallen player's motion changed relative to first touch, and whether that change matches the hit.</p>
+<p>The measuring works. On simulated collisions with known answers, reaction timing is off by 8.6 ms at 30 fps.</p>
+<p>The idea did not hold up on real footage. On 200 NBA teaching clips with the league's own rulings, the measurements could not tell an offensive foul from a defensive one: 51% balanced accuracy, where a coin flip gets 50%. We report that as the result.</p>
+</div>
+</section>
+
+<section id="motivation"><h2>Motivation</h2>
+<p class="lede">Falling down is not the same as being knocked down, and a referee has about a third of a second and one angle to tell which he just saw.</p>
+<p>Foul baiting is the loudest argument in basketball right now. The NBA added an in-game flopping penalty in 2023-24 and it is rarely called, because the judgment is hard to make at full speed. The league's own post-game reviews show the cost: across eleven seasons of Last Two Minute reports, reviewers graded 90,302 plays and found 796 whistles that should not have been blown and 5,391 fouls that were missed.</p>
+<p>The argument is about physics. Whether a player supplied his own fall is a question about who was moving, when his motion changed, and whether the change is something a collision could have caused. Those are measurable. We built a pipeline that measures them from an ordinary single-camera clip and reports numbers a person can check, instead of a label.</p>
+<div class="stats">
+<div class="stat"><b>90,302</b><span>plays graded in NBA Last Two Minute reports, 2015 to 2025</span></div>
+<div class="stat"><b>796</b><span>whistles the league later ruled incorrect</span></div>
+<div class="stat"><b>47%</b><span>best published accuracy for video-based foul classification (VARS, soccer, multi-view)</span></div>
+</div>
+</section>
+
+<section id="approach"><h2>Approach</h2>
+<p>The closest prior work, VARS (CVPR Workshops 2023), feeds clips from several cameras into a video network and reaches 47% on soccer foul classification. We think appearance is the wrong representation: two plays can look alike and differ only in who was moving and when the fall began. So we use existing models for perception and put our effort into four interpretable measurements around the moment of contact.</p>
+<div class="scroll"><table>
+<thead><tr><th>Feature</th><th>Question it answers</th><th>Unit</th></tr></thead>
+<tbody>
+<tr><td><strong>Closing motion</strong></td><td>Who closed the gap before contact? +1 means the player who went flying did, &minus;1 means the other player did.</td><td>signed ratio</td></tr>
+<tr><td><strong>Reaction latency</strong></td><td>When did his velocity change, relative to first touch? Negative means before contact.</td><td>ms</td></tr>
+<tr><td><strong>Reaction magnitude</strong></td><td>How big was the change compared with the closing speed? A collision cannot return more than it was given, so values above 1 mean he added energy.</td><td>ratio</td></tr>
+<tr><td><strong>Direction consistency</strong></td><td>Did he move the way the contact pushed him?</td><td>cosine</td></tr>
+</tbody></table></div>
+<h3>Why none of them is in metres</h3>
+<p>Our proposal planned to lift pose to 3D and measure closing speed in metres per second. That does not work from one camera, for two independent reasons we found during the mid-term period. Monocular 3D lifters such as MotionBERT output root-relative, scale-normalised skeletons one person at a time, so two players never share a coordinate frame. And the only published basketball court-registration system (KaliCalib) has a mean reprojection error of 1.27 m, which swamps any velocity estimate built on it.</p>
+<p>So every feature was reformulated to need no calibration. Lengths are measured in the players' own body heights. Latency is pure time. The other three are a sign, a ratio and an angle.</p>
+</section>
+
+<section id="implementation"><h2>Implementation</h2>
+<p>About 2,200 lines of Python in the <code>foulvision</code> package. Each stage is its own module with a command-line entry point. Only the first stage needs a GPU.</p>
+<ol class="pipe">
+<li class="gpu"><b>Pose</b>RTMO finds 17 keypoints on every player in every frame.</li>
+<li><b>Stabilise</b>Background flow cancels the camera's pan and zoom.</li>
+<li><b>Track</b>Links each player across frames by motion, overlap and jersey colour.</li>
+<li><b>Repair edits</b>Cuts out freeze frames and rejoins the tracks around them.</li>
+<li><b>Re-track</b>Second pass with a hard jersey-colour gate to stop identity swaps.</li>
+<li><b>Find contact</b>First frame two opponents come within 0.15 body heights.</li>
+<li><b>Fit reaction</b>Constant velocity plus one change. The change time is the reaction.</li>
+<li><b>Abstain</b>Declines plays where the torsos are hidden or no change is found.</li>
+</ol>
+<div class="scroll"><table>
+<thead><tr><th>Stage</th><th>How it works</th></tr></thead><tbody>
+<tr><td>Pose</td><td>RTMO, a one-stage multi-person model, run through <code>rtmlib</code> on ONNX Runtime. One-stage matters here: top-down models crop each player first, and when two players overlap the crop contains both.</td></tr>
+<tr><td>Stabilise</td><td>Shi-Tomasi corners on the background, tracked with pyramidal Lucas-Kanade flow with people masked out. A similarity transform is fit with RANSAC and chained within each shot. Cuts are detected from HSV histogram correlation.</td></tr>
+<tr><td>Track</td><td>Hungarian assignment on pose distance to a constant-velocity prediction, box overlap and a torso colour histogram.</td></tr>
+<tr><td>Repair edits</td><td>The league's teaching clips play the action, freeze for a second or two just before the contact while a graphic circles the players, resume, then replay in slow motion. Frozen frames (no person and no camera moved) are removed, tracks and the camera chain are rejoined across the gap, and the freeze is used as a pointer to the play that matters.</td></tr>
+<tr><td>Re-track</td><td>Inside a contact a track will hop to the neighbouring player when its own player is hidden for a frame, which reads as a huge velocity change. The second pass re-associates saved keypoints with a gate on mean Lab torso colour and a tight motion gate. No pose inference, so 200 clips take minutes.</td></tr>
+<tr><td>Find contact</td><td>Nearest upper-body keypoints within 0.15 body heights, with the crossing interpolated to sub-frame precision. The play analysed is the earliest plausible contact between opponents in the 1.3 seconds after the freeze.</td></tr>
+<tr><td>Fit reaction</td><td>Each torso trajectory is fit with constant velocity plus one change of velocity at an unknown time, by grid search with closed-form least squares at each candidate. The player with the larger change is the "reactor".</td></tr>
+<tr><td>Abstain</td><td>A play is dropped when a torso is hidden for more than 30% of the window, when the fitted change sits at the edge of its search range, or when the frames are slow motion.</td></tr>
+</tbody></table></div>
+<h3>Two details that mattered more than expected</h3>
+<p><strong>The torso centre must never be a plain mean of whatever keypoints are visible.</strong> If one shoulder drops out for a frame, the mean of the remaining three keypoints shifts by about 7% of body height. That reads as a large velocity spike, and it happens exactly when players occlude each other. We use all four torso keypoints or a balanced diagonal, and count subset switches as a quality penalty. Before this fix the reactor was misidentified in 4% of simulated plays, afterwards in none.</p>
+<p><strong>Thresholding acceleration gives biased reaction times.</strong> Our first latency estimator flagged the first frame where the trajectory deviated from a constant-velocity prediction. Its median error was 76 ms with a 40 ms bias toward "early", which would have manufactured flops. Fitting the whole window with the one-change model cut the error to under 9 ms.</p>
+</section>
+
+<section id="results"><h2>Results</h2>
+
+<h3>1. The data we could actually get</h3>
+<p>This changed twice. We first built a clip list from NSVA (Wu et al., ECCV 2022): 32,019 play-by-play clips from 2018-19, 5,703 of them fouls. When we went to download them in late November, every address returned NBA's "Video Not Available" placeholder. The league had switched off play-by-play video for all seasons a month earlier.</p>
+<p>We moved to the <strong>NBA Video Rulebook</strong>, the league's public teaching library. It is smaller, but its labels are better suited to the question: every clip is filed under a rule and its title states the ruling, including clips the league itself labels as flops and as not flops.</p>
+<div class="scroll"><table>
+<thead><tr><th>Video Rulebook clips</th><th class="n">Clips</th><th>What the league's label says</th></tr></thead><tbody>
+<tr><td>All clips indexed</td><td class="n">466</td><td>82 rule pages</td></tr>
+<tr><td>Contact plays kept</td><td class="n">200</td><td>technical fouls, statistics examples, travels and other violations removed</td></tr>
+<tr><td>Defence responsible</td><td class="n">82</td><td>blocking, shooting, hand-check and post fouls by the defender</td></tr>
+<tr><td>Offence responsible</td><td class="n">67</td><td>charges, illegal screens, offensive fouls, including 41 clips in the league's "offense-initiated contact" family</td></tr>
+<tr><td>Legal contact</td><td class="n">20</td><td>no foul</td></tr>
+<tr><td>Not a flop</td><td class="n">19</td><td>legal reactions to contact</td></tr>
+<tr><td>Flop</td><td class="n">12</td><td>flopping violations</td></tr>
+</tbody></table></div>
+<p>The cost of this source is that the clips are edited: freeze frames, graphics, a voice-over and slow-motion replays. Handling that took a stage of its own, described above.</p>
+
+<h3>2. Does the instrument measure what it claims?</h3>
+<p>Real clips carry no ground truth for "the fall began 40 ms before contact", so the measurement code is validated on simulated collisions where the contact time, who closed the gap, and the timing, size and direction of the reaction are all known. The simulator adds pose noise, keypoint dropout that gets worse while the bodies overlap, bystanders, and a panning, zooming camera. 300 plays per setting.</p>
+<div class="stats">
+<div class="stat"><b>8.6 ms</b><span>mean reaction-latency error at 30 fps. One frame is 33 ms</span></div>
+<div class="stat"><b>99.7%</b><span>who-closed-the-gap sign correct</span></div>
+<div class="stat"><b>98%</b><span>of contact events found, with the right pair every time</span></div>
+<div class="stat"><b>0.03</b><span>mean error on the reaction / closing ratio</span></div>
+</div>
+<figure><img src="results/synthetic/noise_sweep.png" alt="Measurement error against pose noise at 30 and 60 fps"><figcaption>Error against pose noise. The 30 and 60 fps curves coincide: latency accuracy is limited by how precisely first touch can be located, which depends on pose noise and not on frame rate.</figcaption></figure>
+<figure><img src="results/synthetic/camera_sweep.png" alt="Effect of camera pan on the initiator feature and on latency"><figcaption>What a panning camera does. Without stabilisation, a 300 px/s pan drops the who-closed-the-gap sign from 100% to 71% correct, because the pan adds the same velocity to both players. Reaction latency barely moves. On broadcast footage, timing is the feature to trust.</figcaption></figure>
+<p>We then ran the whole pipeline on rendered video, with the real cut detector, stabiliser and tracker and only the pose network simulated: 24 plays with a mean pan of 125 px/s. Every contact event was found, the correct pair was chosen every time, no track fragmented, and latency error was 16 ms.</p>
+<div class="grid3">
+<figure><video controls muted loop playsinline preload="metadata" src="results/demo/defense_initiated.mp4"></video><figcaption><strong>Defender closes the gap.</strong> Reaction follows contact.</figcaption></figure>
+<figure><video controls muted loop playsinline preload="metadata" src="results/demo/offense_initiated.mp4"></video><figcaption><strong>Reactor closes the gap.</strong> Closing index is positive.</figcaption></figure>
+<figure><video controls muted loop playsinline preload="metadata" src="results/demo/embellished.mp4"></video><figcaption><strong>Embellished.</strong> The reaction starts before first touch and exceeds the closing speed.</figcaption></figure>
+</div>
+<div class="grid2">
+<figure><img src="results/demo/defense_initiated_timeline.png" alt="Timeline of a genuine contact"><figcaption>Genuine contact: the velocity change comes after first touch.</figcaption></figure>
+<figure><img src="results/demo/embellished_timeline.png" alt="Timeline of an embellished contact"><figcaption>Embellished: the velocity change comes first.</figcaption></figure>
+</div>
+<p class="sans" style="font-size:14px;color:var(--muted)">The videos above are simulated stick figures, not NBA footage. They show the pipeline's output format. The simulated classes are separable by construction, so classification accuracy on them (99.9%) is a plumbing check and not a result.</p>
+
+<h3>3. Real NBA clips</h3>
+<p>All 200 clips were processed: pose on a Colab T4 (about four and a half hours), then repair, second-pass tracking and features in under half an hour without a GPU.</p>
+<div class="stats">
+<div class="stat"><b>200</b><span>clips processed</span></div>
+<div class="stat"><b>139</b><span>a contact was found after the freeze</span></div>
+<div class="stat"><b>61</b><span>passed the quality gate and were measured</span></div>
+<div class="stat"><b>51%</b><span>balanced accuracy on offence vs defence. Chance is 50%</span></div>
+</div>
+<p><strong>The features did not separate the classes.</strong> That's the main result on real footage, and it's negative.</p>
+<div class="plot"><h4>Balanced accuracy, with 95% intervals</h4><svg viewBox="0 0 720 196" role="img" aria-label="Balanced accuracy with 95% intervals for each task" class="chart" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif,system-ui,sans-serif"><line x1="250.0" x2="250.0" y1="22" y2="168" class="grid"/><text x="250.0" y="186" text-anchor="middle" class="tick">20%</text><line x1="360.0" x2="360.0" y1="22" y2="168" class="grid"/><text x="360.0" y="186" text-anchor="middle" class="tick">40%</text><line x1="470.0" x2="470.0" y1="22" y2="168" class="grid"/><text x="470.0" y="186" text-anchor="middle" class="tick">60%</text><line x1="580.0" x2="580.0" y1="22" y2="168" class="grid"/><text x="580.0" y="186" text-anchor="middle" class="tick">80%</text><line x1="690.0" x2="690.0" y1="22" y2="168" class="grid"/><text x="690.0" y="186" text-anchor="middle" class="tick">100%</text><line x1="415.0" x2="415.0" y1="16" y2="168" class="ref"/><text x="415.0" y="11" text-anchor="middle" class="tick">chance (50%)</text><text x="236" y="38.5" text-anchor="end" class="lab">Offence vs defence</text><text x="236" y="53.5" text-anchor="end" class="tick">4 features, n = 42</text><g><title>Offence vs defence, 4 features: 51% (95% interval 37% to 66%), n = 42</title><line x1="343.3" x2="504.4" y1="40.5" y2="40.5" class="whisk"/><circle cx="421.3" cy="40.5" r="6" class="s1 ring"/></g><text x="514.4" y="45.0" class="val">51%</text><text x="236" y="75.5" text-anchor="end" class="lab">Offence vs defence</text><text x="236" y="90.5" text-anchor="end" class="tick">13 features, n = 42</text><g><title>Offence vs defence, 13 features: 51% (95% interval 37% to 66%), n = 42</title><line x1="343.3" x2="504.4" y1="77.5" y2="77.5" class="whisk"/><circle cx="421.3" cy="77.5" r="6" class="s1 ring"/></g><text x="514.4" y="82.0" class="val">51%</text><text x="236" y="112.5" text-anchor="end" class="lab">Foul vs legal contact</text><text x="236" y="127.5" text-anchor="end" class="tick">4 features, n = 56</text><g><title>Foul vs legal contact, 4 features: 65% (95% interval 51% to 80%), n = 56</title><line x1="418.7" x2="579.8" y1="114.5" y2="114.5" class="whisk"/><circle cx="500.1" cy="114.5" r="6" class="s1 ring"/></g><text x="589.8" y="119.0" class="val">65%</text><text x="236" y="149.5" text-anchor="end" class="lab">Foul vs legal contact</text><text x="236" y="164.5" text-anchor="end" class="tick">13 features, n = 56</text><g><title>Foul vs legal contact, 13 features: 57% (95% interval 44% to 73%), n = 56</title><line x1="379.8" x2="542.5" y1="151.5" y2="151.5" class="whisk"/><circle cx="454.3" cy="151.5" r="6" class="s1 ring"/></g><text x="552.5" y="156.0" class="val">57%</text></svg></div>
+<div class="scroll"><table>
+<thead><tr><th>Task</th><th class="n">Clips</th><th class="n">Balanced accuracy</th><th class="n">95% interval</th><th class="n">Logistic / trees</th></tr></thead><tbody>
+<tr><td>Offence vs defence, 4 features</td><td class="n">42 (23 / 19)</td><td class="n">51%</td><td class="n">37% to 66%</td><td class="n">46% / 51%</td></tr><tr><td>Offence vs defence, 13 features</td><td class="n">42 (23 / 19)</td><td class="n">51%</td><td class="n">37% to 66%</td><td class="n">43% / 51%</td></tr><tr><td>Foul vs legal contact, 4 features</td><td class="n">56 (42 / 14)</td><td class="n">65%</td><td class="n">51% to 80%</td><td class="n">56% / 65%</td></tr><tr><td>Foul vs legal contact, 13 features</td><td class="n">56 (42 / 14)</td><td class="n">57%</td><td class="n">44% to 73%</td><td class="n">57% / 56%</td></tr>
+</tbody></table></div>
+<p class="sans" style="font-size:14px;color:var(--muted)">Five-fold cross-validation. Balanced accuracy is the better of two models (logistic regression and boosted trees), which flatters every row a little. The interval is a bootstrap over clips. The 13 features are the four above, six descriptors of the fall, and three for the head and wrists. Always answering "foul" on the second task is right 75% of the time, so raw accuracy means nothing there.</p>
+<p>Offence versus defence sits at chance with either feature set. Foul versus legal reaches 65% with four features, and its interval just clears 50%. We don't claim it: it's the better of two models, it rests on 14 legal clips, and it falls to 57% when more features are added. A real signal doesn't usually get weaker when you give the model more to work with.</p>
+
+<h3>4. One more attempt, decided in advance</h3>
+<p>The first full run measured 47 clips and scored 50% on offence versus defence. Before changing anything we wrote down two fixes and committed to running the evaluation once more, whatever came out. With 200 clips it's easy to keep adjusting until something looks significant.</p>
+<p>The first fix recovered clips. In 98 clips no contact had been found after the freeze, so we counted why each one was rejected, without looking at its ruling. The editors often freeze a moment after the first touch (41 clips where the two players were touching inside the search window but the first touch fell before it). Torso colour was calling opponents teammates (23 clips). Grabs and holds close slowly, under our 0.3 body heights per second threshold (19 clips). A fallback with a window that opens 0.3 seconds earlier and looser thresholds on both tests, used only when the strict rule finds nothing, brought contacts found from 100 to 139 and measured clips from 47 to 61.</p>
+<p>The second fix tested our own best guess at what was missing. A flop is mostly head and arms, and the original features only track the torso. We added three: how fast the head moves relative to the torso after contact compared with before, the same for the faster wrist, and how far the hands rise above the shoulders.</p>
+<div class="plot"><h4>Where the 200 clips go</h4><svg viewBox="0 0 720 162" role="img" aria-label="Clips surviving each stage: Clips 200, Freeze frame found 192, Contact found 139, Passed the quality gate 61" class="chart" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif,system-ui,sans-serif"><text x="178" y="27" text-anchor="end" class="lab">Clips</text><path d="M190,10 h456.0 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-456.0 z" class="s1"><title>Clips: 200 of 200</title></path><text x="658.0" y="27" class="val">200</text><text x="178" y="65" text-anchor="end" class="lab">Freeze frame found</text><path d="M190,48 h437.6 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-437.6 z" class="s1"><title>Freeze frame found: 192 of 200</title></path><text x="639.6" y="65" class="val">192</text><text x="178" y="103" text-anchor="end" class="lab">Contact found</text><path d="M190,86 h315.7 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-315.7 z" class="s1"><title>Contact found: 139 of 200</title></path><text x="517.7" y="103" class="val">139</text><text x="178" y="141" text-anchor="end" class="lab">Passed the quality gate</text><path d="M190,124 h136.3 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-136.3 z" class="s1"><title>Passed the quality gate: 61 of 200</title></path><text x="338.3" y="141" class="val">61</text></svg></div>
+<p>Neither fix changed the answer. Offence versus defence went from 50% on 31 clips to 51% on 42. On only the clips the strict rule found, it's 50% on 30. No head or wrist feature has a single-feature AUC above 0.57 on either task.</p>
+<p>Of the 78 contacts that failed the quality gate, 57 had a torso hidden for more than 30% of the window, 32 had no clear change point and 11 were slow motion (some failed more than one check).</p>
+
+<h3>5. The one feature that leans the right way</h3>
+<p>Direction consistency asks whether the reactor's velocity changed in the direction the contact pushed him. It's the only feature that points the same way in every comparison.</p>
+<div class="plot"><h4>Direction consistency of every measured clip, by league ruling</h4><svg viewBox="0 0 720 252" role="img" aria-label="Direction consistency of every measurable clip, by league ruling" class="chart" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif,system-ui,sans-serif"><line x1="190.0" x2="190.0" y1="8" y2="208" class="grid"/><text x="190.0" y="226" text-anchor="middle" class="tick">-1.0</text><line x1="315.0" x2="315.0" y1="8" y2="208" class="grid"/><text x="315.0" y="226" text-anchor="middle" class="tick">-0.5</text><line x1="440.0" x2="440.0" y1="8" y2="208" class="ref"/><text x="440.0" y="226" text-anchor="middle" class="tick">+0.0</text><line x1="565.0" x2="565.0" y1="8" y2="208" class="grid"/><text x="565.0" y="226" text-anchor="middle" class="tick">+0.5</text><line x1="690.0" x2="690.0" y1="8" y2="208" class="grid"/><text x="690.0" y="226" text-anchor="middle" class="tick">+1.0</text><text x="190.0" y="244" class="tick">moved toward the other player</text><text x="690.0" y="244" text-anchor="end" class="tick">moved the way he was pushed</text><text x="176" y="26.0" text-anchor="end" class="lab">Foul on the defence</text><text x="176" y="41.0" text-anchor="end" class="tick">n = 23</text><circle cx="500.5" cy="30.5" r="5" class="s1 ring dot"><title>blocking on ball defender does not establish legal guarding position 4: +0.24</title></circle><circle cx="634.5" cy="23.9" r="5" class="s1 ring dot"><title>blocking ra play defender in the ra jumps but does not make an attempt to defend the shot: +0.78</title></circle><circle cx="656.6" cy="19.7" r="5" class="s1 ring dot"><title>blocking secondary defender moves into path of airborne shooter after upward motion starts: +0.87</title></circle><circle cx="596.5" cy="19.3" r="5" class="s1 ring dot"><title>defender contacts shooters wrist prior to release def foul: +0.63</title></circle><circle cx="594.6" cy="33.6" r="5" class="s1 ring dot"><title>defender makes contact to shooters forearm before release def foul: +0.62</title></circle><circle cx="396.8" cy="35.4" r="5" class="s1 ring dot"><title>defender wraps arm around opponents waist: -0.17</title></circle><circle cx="521.0" cy="29.9" r="5" class="s1 ring dot"><title>defensive foul defender makes secondary movement pushes through shooters hand after release: +0.32</title></circle><circle cx="680.6" cy="32.1" r="5" class="s1 ring dot"><title>defensive foul defender makes secondary movement to shooters hand after release: +0.96</title></circle><circle cx="675.5" cy="28.8" r="5" class="s1 ring dot"><title>defensive foul in the post defender dislodges opponent body bump 3: +0.94</title></circle><circle cx="689.9" cy="35.8" r="5" class="s1 ring dot"><title>defensive foul in the post defender wipes away offensive players arm: +1.00</title></circle><circle cx="687.2" cy="33.7" r="5" class="s1 ring dot"><title>foul in the act of shooting defender pushes screener into shooter: +0.99</title></circle><circle cx="190.3" cy="19.0" r="5" class="s1 ring dot"><title>foul in the act of shooting foul occurs after the gather on drive: -1.00</title></circle><circle cx="221.3" cy="34.4" r="5" class="s1 ring dot"><title>foul not in the act of shooting foul occurs before dribbler has gathered 2: -0.87</title></circle><circle cx="582.5" cy="19.6" r="5" class="s1 ring dot"><title>foul not in the act of shooting foul occurs before gather and start of upward motion: +0.57</title></circle><circle cx="639.2" cy="32.1" r="5" class="s1 ring dot"><title>foul not in the act of shooting offensive player takes shot while behind backboard: +0.80</title></circle><circle cx="500.4" cy="22.2" r="5" class="s1 ring dot"><title>illegal contact body bump defender affects dribblers sqbr: +0.24</title></circle><circle cx="627.1" cy="34.5" r="5" class="s1 ring dot"><title>illegal contact hand check defender affects dribblers sqbr 2: +0.75</title></circle><circle cx="689.4" cy="28.7" r="5" class="s1 ring dot"><title>impeding progress defender grabs offensive players arm: +1.00</title></circle><circle cx="540.9" cy="24.4" r="5" class="s1 ring dot"><title>impeding progress defender grabs screeners jersey: +0.40</title></circle><circle cx="683.2" cy="26.6" r="5" class="s1 ring dot"><title>impeding progress defender impedes cutter: +0.97</title></circle><circle cx="676.3" cy="19.5" r="5" class="s1 ring dot"><title>impeding progress defender wraps opponent in post: +0.95</title></circle><circle cx="654.0" cy="21.2" r="5" class="s1 ring dot"><title>impeding progress defender wraps screener: +0.86</title></circle><circle cx="677.0" cy="31.1" r="5" class="s1 ring dot"><title>shooting foul contact occurs on upward shooting motion 2: +0.95</title></circle><line x1="634.5" x2="634.5" y1="13.0" y2="43.0" class="med"><title>median +0.78</title></line><text x="176" y="66.0" text-anchor="end" class="lab">Foul on the offence</text><text x="176" y="81.0" text-anchor="end" class="tick">n = 19</text><circle cx="687.5" cy="70.6" r="5" class="s1 ring dot"><title>illegal screen handoff screen screener moves into path of defender doesnt give room to avoid contact 5: +0.99</title></circle><circle cx="190.3" cy="70.1" r="5" class="s1 ring dot"><title>illegal screen pickn roll screener does not give defender opportunity to avoid contact: -1.00</title></circle><circle cx="259.0" cy="65.9" r="5" class="s1 ring dot"><title>illegal screen pickn roll screener extends arms and makes contact 2: -0.72</title></circle><circle cx="468.5" cy="76.9" r="5" class="s1 ring dot"><title>illegal screen pickn roll screener rolls into moving defender doesnt give room to avoid contact 3: +0.11</title></circle><circle cx="507.4" cy="76.7" r="5" class="s1 ring dot"><title>layup shooter wards off to face of contesting def off foul: +0.27</title></circle><circle cx="192.7" cy="71.3" r="5" class="s1 ring dot"><title>offensive foul dribbler pushes off on drive: -0.99</title></circle><circle cx="558.1" cy="70.7" r="5" class="s1 ring dot"><title>offensive foul dribbler pushes off on drive and pull up: +0.47</title></circle><circle cx="683.1" cy="71.4" r="5" class="s1 ring dot"><title>offensive foul dribbler pushes off on drive and pull up 3: +0.97</title></circle><circle cx="600.0" cy="66.0" r="5" class="s1 ring dot"><title>offensive foul in the post offensive player backdowns and dislodges defender 2: +0.64</title></circle><circle cx="222.9" cy="61.4" r="5" class="s1 ring dot"><title>offensive foul in the post offensive player backdowns and dislodges defender 3: -0.87</title></circle><circle cx="499.2" cy="72.0" r="5" class="s1 ring dot"><title>offensive foul in the post offensive player clamps opponent 2: +0.24</title></circle><circle cx="676.4" cy="68.5" r="5" class="s1 ring dot"><title>offensive foul in the post offensive player dislodges defender 2: +0.95</title></circle><circle cx="633.1" cy="64.6" r="5" class="s1 ring dot"><title>offensive foul in the post offensive player hooks his opponent 2: +0.77</title></circle><circle cx="690.0" cy="67.7" r="5" class="s1 ring dot"><title>offensive foul in the post offensive player wards off defenders arm: +1.00</title></circle><circle cx="471.2" cy="75.0" r="5" class="s1 ring dot"><title>offensive foul off ball offensive player pushes off defender 5: +0.12</title></circle><circle cx="679.7" cy="75.8" r="5" class="s1 ring dot"><title>offensive foul offensive player hooks defender with off arm 2: +0.96</title></circle><circle cx="687.3" cy="65.4" r="5" class="s1 ring dot"><title>offensive foul ra does not apply shooter leads with knee: +0.99</title></circle><circle cx="665.2" cy="69.3" r="5" class="s1 ring dot"><title>offensive foul ra does not apply shooter wards off with off arm 2: +0.90</title></circle><circle cx="191.3" cy="64.8" r="5" class="s1 ring dot"><title>offensive foul shooter launches into defender at abnormal angle: -0.99</title></circle><line x1="558.1" x2="558.1" y1="53.0" y2="83.0" class="med"><title>median +0.47</title></line><text x="176" y="106.0" text-anchor="end" class="lab">Legal contact</text><text x="176" y="121.0" text-anchor="end" class="tick">n = 9</text><circle cx="687.5" cy="109.7" r="5" class="s1 ring dot"><title>correct no call offensive player rips through away from the basket 3: +0.99</title></circle><circle cx="410.2" cy="105.1" r="5" class="s1 ring dot"><title>correct no call offensive player rips through away from the basket 5: -0.12</title></circle><circle cx="190.3" cy="106.0" r="5" class="s1 ring dot"><title>correct no call shooter extends leg into defender marginal contact: -1.00</title></circle><circle cx="515.0" cy="115.0" r="5" class="s1 ring dot"><title>correct no call shooter extends leg into defender marginal contact 3: +0.30</title></circle><circle cx="298.4" cy="103.1" r="5" class="s1 ring dot"><title>correct no call shooter extends leg into defender marginal contact 4: -0.57</title></circle><circle cx="208.9" cy="110.2" r="5" class="s1 ring dot"><title>legal defensive play defender jumps vertically 5: -0.92</title></circle><circle cx="371.6" cy="100.5" r="5" class="s1 ring dot"><title>legal play no push off by dribbler on step back 2: -0.27</title></circle><circle cx="680.0" cy="114.0" r="5" class="s1 ring dot"><title>legal post defense defender maintains legal forearm hand with bent elbow: +0.96</title></circle><circle cx="493.4" cy="113.2" r="5" class="s1 ring dot"><title>legal post defense defender maintains legal hand with bent elbow 2: +0.21</title></circle><line x1="410.2" x2="410.2" y1="93.0" y2="123.0" class="med"><title>median -0.12</title></line><text x="176" y="146.0" text-anchor="end" class="lab">Ruled not a flop</text><text x="176" y="161.0" text-anchor="end" class="tick">n = 5</text><circle cx="314.5" cy="143.3" r="5" class="s1 ring dot"><title>defensive player sits down upon contact 3: -0.50</title></circle><circle cx="563.1" cy="154.8" r="5" class="s1 ring dot"><title>legal reaction brief non overt gesture 3: +0.49</title></circle><circle cx="605.9" cy="140.1" r="5" class="s1 ring dot"><title>legal reaction brief non overt gesture 5: +0.66</title></circle><circle cx="399.6" cy="145.1" r="5" class="s1 ring dot"><title>legal reaction brief non overt gesture 7: -0.16</title></circle><circle cx="484.2" cy="141.7" r="5" class="s1 ring dot"><title>legal reaction heat of the moment reaction: +0.18</title></circle><line x1="484.2" x2="484.2" y1="133.0" y2="163.0" class="med"><title>median +0.18</title></line><text x="176" y="186.0" text-anchor="end" class="lab">Ruled a flop</text><text x="176" y="201.0" text-anchor="end" class="tick">n = 5</text><circle cx="229.1" cy="187.1" r="5" class="s1 ring dot"><title>flopping violation committed by off ball defender 2: -0.84</title></circle><circle cx="685.9" cy="193.3" r="5" class="s1 ring dot"><title>flopping violation committed by off ball defender 3: +0.98</title></circle><circle cx="198.4" cy="183.2" r="5" class="s1 ring dot"><title>flopping violation committed by offensive shooter 2: -0.97</title></circle><circle cx="213.2" cy="179.9" r="5" class="s1 ring dot"><title>flopping violation committed by on ball defender: -0.91</title></circle><circle cx="225.3" cy="186.3" r="5" class="s1 ring dot"><title>flopping violation committed by on ball defender 3: -0.86</title></circle><line x1="225.3" x2="225.3" y1="173.0" y2="203.0" class="med"><title>median -0.86</title></line></svg></div>
+<p>In clips ruled a foul, the reactor moved against the push in 8 of 42 (19%). In clips ruled legal contact, 7 of 14 (50%). In clips ruled a flop, 4 of 5. On its own the feature separates fouls from legal contact with an AUC of 0.68.</p>
+<p>That's a lead and nothing more. The uncorrected p-value is 0.04 (Mann-Whitney), we looked at 13 features, and one of 13 reaching that level is about what chance produces. We noticed it after seeing the data. It needs a fresh set of clips to mean anything.</p>
+
+<h3>6. The league's flop rulings, clip by clip</h3>
+<p>Thirty-one clips carry a flop or not-a-flop ruling. Ten were measurable, five of each, which is too few for any statistic. All ten are listed so nothing is selected.</p>
+<div class="scroll"><table>
+<thead><tr><th>Clip</th><th>League ruling</th><th class="n">Latency (ms)</th><th class="n">Magnitude</th><th class="n">Direction</th><th class="n">Head snap</th><th class="n">Arm fling</th></tr></thead><tbody>
+<tr><td>flopping violation committed by off ball defender 2</td><td>flop</td><td class="n">-50</td><td class="n">2.96</td><td class="n">-0.84</td><td class="n">+0.67</td><td class="n">+2.19</td></tr>
+<tr><td>flopping violation committed by off ball defender 3</td><td>flop</td><td class="n">+25</td><td class="n">1.22</td><td class="n">+0.98</td><td class="n">-0.11</td><td class="n">+1.21</td></tr>
+<tr><td>flopping violation committed by offensive shooter 2</td><td>flop</td><td class="n">-108</td><td class="n">7.37</td><td class="n">-0.97</td><td class="n">+0.18</td><td class="n">+2.00</td></tr>
+<tr><td>flopping violation committed by on ball defender</td><td>flop</td><td class="n">+184</td><td class="n">0.46</td><td class="n">-0.91</td><td class="n">+0.11</td><td class="n">+0.00</td></tr>
+<tr><td>flopping violation committed by on ball defender 3</td><td>flop</td><td class="n">+59</td><td class="n">1.14</td><td class="n">-0.86</td><td class="n">+0.18</td><td class="n">+0.23</td></tr>
+<tr><td>defensive player sits down upon contact 3</td><td>not a flop</td><td class="n">-108</td><td class="n">1.17</td><td class="n">-0.50</td><td class="n">+0.07</td><td class="n">+0.35</td></tr>
+<tr><td>legal reaction brief non overt gesture 3</td><td>not a flop</td><td class="n">+209</td><td class="n">1.76</td><td class="n">+0.49</td><td class="n">+0.02</td><td class="n">-10.75</td></tr>
+<tr><td>legal reaction brief non overt gesture 5</td><td>not a flop</td><td class="n">+0</td><td class="n">0.44</td><td class="n">+0.66</td><td class="n">+0.17</td><td class="n">+0.58</td></tr>
+<tr><td>legal reaction brief non overt gesture 7</td><td>not a flop</td><td class="n">+25</td><td class="n">0.27</td><td class="n">-0.16</td><td class="n">-0.14</td><td class="n">+2.54</td></tr>
+<tr><td>legal reaction heat of the moment reaction</td><td>not a flop</td><td class="n">-108</td><td class="n">3.02</td><td class="n">+0.18</td><td class="n">-0.09</td><td class="n">+0.52</td></tr>
+</tbody></table></div>
+<p>Our hypothesis predicted flops would show a reaction before contact and a magnitude above 1. Four of the five flops have magnitude above 1, and so do three of the five legal reactions. Two of each have negative latency. The head and wrist medians lean the predicted way (arm fling 1.21 for flops against 0.52, head snap 0.18 against 0.02), but with five clips a side, and one legal reaction at -10.75 that is clearly a tracking error, that's an observation and not evidence.</p>
+
+<h3>7. What the pipeline sees</h3>
+<p>Three real plays, redrawn from the stored poses at half speed. No footage is used. Orange is the player whose motion changed most (the "reactor"), blue is the other player, grey is everyone else. The bar marks first touch and the fitted change of velocity.</p>
+<div class="grid3">
+<figure><video controls muted loop playsinline preload="metadata" src="results/real/replay/flop_shooter.mp4"></video><figcaption><strong>Ruled a flop by the shooter.</strong> Velocity change 108 ms before first touch, magnitude 7.4, direction -0.97. Everything the hypothesis predicts.</figcaption></figure>
+<figure><video controls muted loop playsinline preload="metadata" src="results/real/replay/blocking.mp4"></video><figcaption><strong>Ruled a blocking foul.</strong> Change 142 ms after touch, magnitude 0.63, direction +0.87. Looks like a real hit.</figcaption></figure>
+<figure><video controls muted loop playsinline preload="metadata" src="results/real/replay/offensive.mp4"></video><figcaption><strong>Ruled an offensive foul.</strong> Change 16 ms before touch, magnitude 3.0. By our numbers this one looks embellished, and it wasn't.</figcaption></figure>
+</div>
+<p>The same check on the original frames. Each strip runs from half a second before first touch to 0.6 seconds after.</p>
+<figure><img src="results/real/review/strip1.jpg" alt="Flop by an offensive shooter"><figcaption>League ruling: flop by the offensive shooter. Measured: velocity change 108 ms before first touch.</figcaption></figure>
+<figure><img src="results/real/review/strip2.jpg" alt="Flop by an on-ball defender"><figcaption>League ruling: flop by the on-ball defender. Measured: velocity change 184 ms after first touch, magnitude 0.46. By our features this looks like real contact.</figcaption></figure>
+<figure><img src="results/real/review/strip4.jpg" alt="Legal reaction"><figcaption>League ruling: legal reaction. Measured: latency +25 ms, magnitude 0.27.</figcaption></figure>
+<figure><img src="results/real/review/strip5.jpg" alt="Post defender sits down on contact"><figcaption>League ruling: not a flop. The pipeline found the pair but declined to measure: the fitted change point sat at the edge of its search window.</figcaption></figure>
+
+<h3>8. Why we think it failed</h3>
+<p>The reaction model is too simple for real plays. One change of velocity describes a billiard-ball collision. Real players are already accelerating, cutting and jumping when they're touched, so the fitted change point often marks a voluntary move. In 32 of 139 detected contacts the fit ran to the edge of its search window, meaning no clear change existed.</p>
+<p>The features don't know who has the ball. A blocking foul and a charge differ in whether the defender was set before the shooter started upward, which is about feet, the ball and timing. Our closing-motion feature was meant to stand in for that, and it didn't. Without roles, "the player who moved more" is all the features can say.</p>
+<p>Too few clips survive. 61 of 200 after the second attempt. Occlusion is the main cause: the two players in a foul are, by definition, on top of each other, and that's when a 2D pose model loses a torso.</p>
+<p>We guessed that head and arm motion was the missing piece. We tested it and it wasn't, at least not at this sample size.</p>
+</section>
+
+<section id="problems"><h2>Problems encountered</h2>
+<h3>Metric scale was not available</h3>
+<p>Monocular 3D lifters are root-relative and single-person, and broadcast court registration is off by more than a metre. We redesigned the features to be calibration-free instead of reporting metres we could not defend.</p>
+<h3>Our data source disappeared</h3>
+<p>The NSVA clip list resolved to 32,019 addresses. On the day we ran the downloader, all of them served the same 15-second placeholder with a success status, so our own availability check passed. We only noticed by opening a file. The downloader now compares each file against the placeholder's hash.</p>
+<h3>Teaching clips are edited</h3>
+<p>The replacement source freezes the frame before the contact and replays it in slow motion. The first run on these clips picked the wrong moment in at least two of three test clips: a "contact" 0.4 seconds into one clip, and a reaction of 17 m/s in another. Removing frozen frames and anchoring on the freeze fixed the choice of moment.</p>
+<h3>Tracks swap identities inside a contact</h3>
+<p>Looking at annotated frames showed a track starting on one player and ending on his neighbour. In simulation this never happened, because simulated bystanders keep their distance. The second tracking pass with a jersey-colour gate fixed the swaps at the cost of more broken tracks, which is part of why coverage is low.</p>
+<h3>Half the clips had no contact</h3>
+<p>The first run found a contact in only 100 of 200 clips. Counting the rejection reasons showed three causes we could fix (a late freeze, noisy team colours, slow closing speeds), and a fallback rule recovered 39 clips. The other 59 are mostly plays where the two players were already in contact long before the freeze, such as post-ups, so there is no "first touch" to find.</p>
+<h3>Simulation flattered the method</h3>
+<p>Our simulated collisions are rigid figures exchanging momentum, which is the model the features assume. Accuracy there was 99.9%. On real footage it was chance. The simulation validated the arithmetic and told us nothing about whether the model fits basketball.</p>
+<h3>Compute</h3>
+<p>Pose extraction first ran on the CPU by accident, because installing the pose library replaced the GPU build of ONNX Runtime: three clips took 27 minutes. On the GPU the same three took 82 seconds.</p>
+<h3>What we would do next</h3>
+<p>Detect the ball, so the shooter and his upward motion are known and features can be assigned to roles. Test direction consistency on clips we haven't looked at. And get the 87 plays where the league's written review says the favoured player initiated contact, once play-by-play video returns: those are the closest thing to labelled foul baiting that exists.</p>
+</section>
+
+<section id="reports"><h2>Proposal and mid-term report</h2>
+<div class="btns"><a class="btn" href="docs/proposal.pdf">Proposal (Sep 29)</a><a class="btn" href="docs/midterm.pdf">Mid-term report (Oct 29)</a></div>
+<p><strong>How the plan changed.</strong> The proposal promised four features computed from 3D pose in metric units, a three-way classifier (defender-initiated, offence-initiated, embellished) and a comparison against a VARS-style video model. The four features survived, reformulated without metric units. The data source changed twice. The three-way classifier became separate two-way comparisons against the league's own rulings, and none of them beat chance convincingly. The video-model baseline was not run: we ran out of GPU allowance, and with our own method at chance there was nothing to compare it against. After the first full run we added head and wrist features and a recovery rule for missed contacts, fixed in advance and evaluated once.</p>
+</section>
+
+<section id="code"><h2>Code</h2>
+<div class="btns"><a class="btn primary" href="foulvision-source.zip">Download source (.zip)</a><a class="btn" href="https://github.com/Jeremy-Xiang/basketball-foul-detection">GitHub repository</a><a class="btn" href="colab_pipeline.ipynb">Colab notebook</a></div>
+<pre><code>pip install -r requirements.txt
+python -m pytest -q tests            # 11 tests
+
+# reproduce every number in section 3 onward. No video, no GPU, about a minute
+python -m foulvision.cli features    # reads data/poses, writes results/real/features.csv
+python -m foulvision.cli report      # metrics.json and figures
+python -m foulvision.cli replay flopping-violation-committed-by-offensive-shooter-2 replay.mp4
+
+# the synthetic validation in section 2
+python -m foulvision.cli demo
+python -m foulvision.cli validate
+
+# from raw video (needs the clips and a GPU)
+python scripts/rulebook_crawl.py     # index the Video Rulebook
+python scripts/rulebook_fix.py       # label, keep contact plays, download the clips
+python -m foulvision.cli extract     # pose, stabilisation, first-pass tracking
+python -m foulvision.cli retrack     # second-pass tracking
+python -m foulvision.cli pack        # repaired poses around each freeze, into data/poses</code></pre>
+<p>The repository holds clip addresses, labels, measurements and the 2D poses for 199 of the 200 clips (16 MB; one clip failed to pack), so the real-footage results can be rerun by anyone. No NBA video is redistributed. The stills on this page are shown for commentary on the method.</p>
+</section>
+
+<section id="presentation"><h2>Presentation</h2>
+<div class="btns"><a class="btn" href="docs/presentation.pdf">Slides (PDF)</a></div>
+</section>
+
+<section id="refs"><h2>References</h2>
+<ol class="sans" style="font-size:14.5px;color:var(--muted)">
+<li>NBA Video Rulebook, videorulebook.nba.com.</li>
+<li>D. Wu et al. Sports Video Analysis on Large-Scale Data (NSVA). ECCV 2022.</li>
+<li>NBA Officiating Last Two Minute Reports, 2015 to 2025, as tidied by github.com/atlhawksfanatic/L2M.</li>
+<li>J. Held et al. VARS: Video Assistant Referee System for Automated Soccer Decision Making from Multiple Views. CVPR Workshops 2023.</li>
+<li>P. Lu et al. RTMO: Towards High-Performance One-Stage Real-Time Multi-Person Pose Estimation. CVPR 2024.</li>
+<li>A. Maglo et al. KaliCalib: A Framework for Basketball Court Registration. MMSports 2022.</li>
+<li>W. Zhu et al. MotionBERT: A Unified Perspective on Learning Human Motion Representations. ICCV 2023.</li>
+<li>B. Lucas and T. Kanade. An Iterative Image Registration Technique with an Application to Stereo Vision. IJCAI 1981.</li>
+</ol></section>
+</main>
+<footer class="wrap">CS 566 Computer Vision, University of Wisconsin-Madison, Fall 2026.</footer>
+
+
+</body></html>

@@ -1,0 +1,11 @@
+{
+ "source": "NBA Last Two Minute reports 2015-2025, as tidied by github.com/atlhawksfanatic/L2M",
+ "rows": 90302,
+ "decisions": {
+  "CNC": 60590,
+  "CC": 21023,
+  "INC": 5391,
+  "IC": 796
+ },
+ "note": "CC correct call, CNC correct no-call, IC incorrect call, INC incorrect no-call"
+}
