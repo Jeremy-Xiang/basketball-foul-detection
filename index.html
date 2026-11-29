@@ -5,73 +5,105 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Basketball Foul Detection | CS 566</title>
 <meta name="description" content="CS 566 project: measuring who initiated contact and when the reaction began in basketball contact plays, from single-camera video.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
 <style>
-:root{--bg:#fbfaf8;--panel:#fff;--ink:#1c1b19;--muted:#5f5b54;--line:#e3dfd8;--accent:#b4491f;--soft:#f6ece6;--code:#f4f2ee;--warn:#fff6dd;--warnline:#e6c96a}
-@media (prefers-color-scheme:dark){:root{--bg:#131211;--panel:#1b1a18;--ink:#eae7e1;--muted:#a29c93;--line:#2f2d2a;--accent:#e58a63;--soft:#2a201c;--code:#211f1c;--warn:#2b2613;--warnline:#6b5a1c}}
+:root{--ink:#0a1020;--panel:#0e152a;--paper:#e9edf5;--muted:#8a93a8;--gold:#e8c15c;--gold-d:#b8860b;--cyan:#5fb8d8;--line:rgba(233,237,245,.1);--line2:rgba(233,237,245,.18);--serif:"Instrument Serif",ui-serif,Georgia,serif;--sans:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 ui-serif,Georgia,"Times New Roman",serif}
-.wrap{max-width:820px;margin:0 auto;padding:0 18px}
-header{padding:60px 0 36px;border-bottom:1px solid var(--line)}
-.sans,nav,h2,table,.btn,.tag,.stat,figcaption,.byline,.kicker,footer{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-.kicker{font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:0 0 12px;letter-spacing:-.01em}
-.sub{font-size:clamp(17px,3.2vw,21px);color:var(--muted);margin:0 0 22px;line-height:1.4}
-.byline{font-size:15px;color:var(--muted);margin:0}.byline strong{color:var(--ink);font-weight:600}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav ul{display:flex;gap:20px;list-style:none;margin:0 auto;padding:12px 18px;max-width:820px;overflow-x:auto;font-size:14px}
-nav a{color:var(--muted);text-decoration:none;white-space:nowrap}nav a:hover{color:var(--accent)}
-section{padding:42px 0;border-bottom:1px solid var(--line)}
-h2{font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
-h3{font-size:21px;margin:30px 0 8px}h3:first-of-type{margin-top:0}
-p{margin:0 0 15px}a{color:var(--accent)}
-ul,ol{margin:0 0 15px;padding-left:22px}li{margin-bottom:6px}
-.lede{font-size:19px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 20px}
-.stat{background:var(--panel);padding:15px 17px}.stat b{display:block;font-size:26px;line-height:1.1;margin-bottom:5px;letter-spacing:-.02em}.stat span{font-size:13px;color:var(--muted);line-height:1.4;display:block}
-table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:14.5px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
-td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.8 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:0 22px}
+a{color:var(--gold)}a:hover{color:var(--paper)}
+nav{position:sticky;top:0;z-index:9;background:rgba(10,16,32,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;gap:26px;max-width:1160px;margin:0 auto;padding:14px 22px}
+nav .brand{font:400 19px var(--serif);color:var(--paper);text-decoration:none;white-space:nowrap}nav .brand em{color:var(--gold)}
+nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+nav li{margin:0}nav ul a{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s}nav ul a:hover,nav ul a.on{color:var(--gold)}
+#bar{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--gold);transform-origin:0 50%;transform:scaleX(0);z-index:10}
+header{padding:70px 0 56px;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center;max-width:1160px;margin:0 auto;padding:0 22px}
+.kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0 0 22px}
+h1{font:400 clamp(42px,5.6vw,78px)/1.04 var(--serif);margin:0 0 24px;letter-spacing:-.01em}h1 em{color:var(--gold);display:block}
+.sub{color:var(--muted);margin:0 0 22px;max-width:30em}
+.byline{font-size:14px;color:var(--muted);margin:0 0 26px}.byline strong{color:var(--paper);font-weight:500}
+section{padding:72px 0 30px}
+h2{display:flex;align-items:center;gap:18px;font:500 11px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--paper);margin:0 0 34px}h2::after{content:"";flex:1;height:1px;background:var(--line)}h2::before{content:"§";color:var(--gold)}
+h3{font:400 clamp(26px,3.6vw,34px)/1.15 var(--serif);margin:54px 0 14px}h2+h3,h3:first-child{margin-top:0}
+p{margin:0 0 18px;color:#b9c0d0}p strong,td strong,li strong{color:var(--paper);font-weight:600}
+.lede{font:400 clamp(22px,2.8vw,28px)/1.35 var(--serif);color:var(--paper)}
+ul,ol{margin:0 0 18px;padding-left:22px;color:#b9c0d0}li{margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid var(--line);margin:8px 0 26px}
+.stat{padding:22px 22px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.stat b{display:block;font:400 40px/1 var(--serif);color:var(--paper);margin-bottom:10px;font-variant-numeric:tabular-nums}.stat:nth-child(4n+1) b{color:var(--gold)}.stat:nth-child(4n+2) b{color:var(--cyan)}
+.stat span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);line-height:1.6;display:block}
+table{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:14px;line-height:1.6}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:#b9c0d0}
+th{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom-color:var(--line2)}
+td:first-child{color:var(--paper)}tbody tr{transition:background .2s}tbody tr:hover{background:rgba(233,237,245,.03)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
-figure{margin:20px 0}figure img,figure video{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
-figcaption{font-size:13.5px;color:var(--muted);margin-top:7px;line-height:1.45}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.note{background:var(--warn);border:1px solid var(--warnline);border-radius:8px;padding:14px 16px;margin:0 0 18px;font-size:15.5px}
-.tag{display:inline-block;font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:var(--soft);color:var(--accent);margin-bottom:10px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
-.btn{display:inline-block;padding:9px 15px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:3px}
-pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;margin:0 0 16px}pre code{background:none;padding:0;font-size:13px;line-height:1.6}
-.chart{width:100%;height:auto;display:block;--s1:#257de0}
-.chart .s1{fill:var(--s1)}.chart .ring{stroke:var(--panel);stroke-width:2}.chart .dot{fill-opacity:.85}
-.chart .lab{font-size:13.5px;fill:var(--ink)}.chart .val{font-size:13.5px;font-weight:600;fill:var(--ink)}.chart .tick{font-size:12px;fill:var(--muted)}
+figure{margin:26px 0;counter-increment:fig}body{counter-reset:fig}
+figure img,figure video{width:100%;height:auto;border:1px solid var(--line);display:block;background:#0c1326}
+figure img.plotimg{filter:invert(1) hue-rotate(180deg) saturate(1.2);mix-blend-mode:screen;border:0;background:none}
+figure.pl{border:1px solid var(--line);padding:10px 10px 0}figure.pl figcaption{padding:0 6px 12px}
+figcaption{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.6}
+figcaption::before{content:"Fig. " counter(fig);display:block;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--paper);margin-bottom:4px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px}
+.btn{display:inline-block;padding:11px 18px;border:1px solid var(--line2);color:var(--paper);text-decoration:none;font-size:11px;letter-spacing:.18em;text-transform:uppercase;transition:border-color .2s,color .2s,background .2s}
+.btn:hover{border-color:var(--gold);color:var(--gold)}.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}.btn.primary:hover{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+code{font:13px ui-monospace,Menlo,Consolas,monospace;background:rgba(233,237,245,.07);padding:2px 6px}
+pre{background:var(--panel);border:1px solid var(--line);padding:18px;overflow-x:auto;margin:0 0 18px}pre code{background:none;padding:0;font-size:12.5px;line-height:1.7;color:#c8cfdd}
+.tl{border-left:2px solid var(--gold);padding:4px 0 4px 24px;margin:0}.tl p{font:400 clamp(20px,2.5vw,25px)/1.4 var(--serif);color:var(--paper)}.tl p:last-child{margin:0}
+.chart{width:100%;height:auto;display:block}
+.chart .s1{fill:var(--cyan)}.chart .ring{stroke:var(--panel);stroke-width:2}.chart .dot{fill-opacity:.9}
+.chart .lab{font-size:13px;fill:var(--paper)}.chart .val{font-size:13.5px;font-weight:600;fill:var(--paper)}.chart .tick{font-size:11.5px;fill:var(--muted)}
 .chart .grid{stroke:var(--line);stroke-width:1}.chart .ref{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
-.chart .whisk{stroke:var(--s1);stroke-width:2;stroke-linecap:round}.chart .med{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
-.chart circle:hover,.chart path:hover{fill-opacity:.7}
-@media (prefers-color-scheme:dark){.chart{--s1:#338ced}}
-.plot{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 14px 10px;overflow-x:auto}.plot .chart{min-width:560px}
-.plot h4{font:600 14.5px ui-sans-serif,system-ui,sans-serif;margin:0 0 10px}
-.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;list-style:none;padding:0;margin:0 0 20px;counter-reset:p}
-.pipe li{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 12px 12px;margin:0;font:13px/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);counter-increment:p}
-.pipe li b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}.pipe li b::before{content:counter(p) "  ";color:var(--accent)}
-.pipe li.gpu{border-color:var(--accent)}
-@media (max-width:640px){.pipe{grid-template-columns:repeat(2,1fr)}}
-.tl{background:var(--soft);border-radius:8px;padding:16px 18px;margin:0 0 6px}.tl p:last-child{margin:0}
-footer{padding:28px 0 50px;color:var(--muted);font-size:14px}
+.chart .whisk{stroke:var(--cyan);stroke-width:2;stroke-linecap:round}.chart .med{stroke:var(--gold);stroke-width:3;stroke-linecap:round}
+.chart circle,.chart path{transition:fill .15s}.chart circle:hover,.chart path.s1:hover{fill:var(--gold)}
+.plot{background:var(--panel);border:1px solid var(--line);padding:20px 18px 12px;overflow-x:auto;margin:26px 0;counter-increment:fig}.plot .chart{min-width:560px}
+.plot h4{font:500 10.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}.plot h4::before{content:"Fig. " counter(fig) "  ";color:var(--paper);margin-right:10px}
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:0;list-style:none;padding:0;margin:8px 0 30px;counter-reset:p;border:1px solid var(--line)}
+.pipe li{position:relative;padding:18px 16px 20px;margin:0 -1px -1px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;line-height:1.55;color:var(--muted);counter-increment:p;transition:background .4s}
+.pipe li b{display:block;font:400 21px/1.2 var(--serif);color:var(--paper);margin-bottom:6px}.pipe li::before{content:"0" counter(p);display:block;font-size:10.5px;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
+.pipe li.gpu::after{content:"GPU";position:absolute;top:16px;right:14px;font-size:9.5px;letter-spacing:.18em;color:var(--cyan);border:1px solid var(--cyan);padding:1px 5px}
+.pipe li:hover{background:rgba(232,193,92,.06)}
+.player{border:1px solid var(--line);background:var(--panel);position:relative}
+.player canvas{display:block;width:100%;height:auto;cursor:pointer}
+.player .meta{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 16px 14px;border-top:1px solid var(--line);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.player .meta b{color:var(--paper);font-weight:500}.player .meta .g{color:var(--gold)}
+.tabs{display:flex;gap:0;border:1px solid var(--line);border-bottom:0}.tabs button{flex:1;background:none;border:0;border-right:1px solid var(--line);color:var(--muted);font:500 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:13px 8px;cursor:pointer;transition:color .2s,background .2s}.tabs button:last-child{border-right:0}.tabs button.on{color:var(--ink);background:var(--gold)}.tabs button:not(.on):hover{color:var(--paper)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--muted);margin:12px 0 0}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:7px}
+footer{padding:44px 0 64px;color:var(--muted);font-size:12px;letter-spacing:.08em;border-top:1px solid var(--line);margin-top:60px}
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.js .rv.in{opacity:1;transform:none}
+.js .plot .chart path.s1,.js .plot .chart .whisk{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .plot .chart circle,.js .plot .chart .val,.js .plot .chart .med{opacity:0;transition:opacity .5s ease}
+.js .plot.in .chart path.s1,.js .plot.in .chart .whisk{transform:none}.js .plot.in .chart circle,.js .plot.in .chart .val,.js .plot.in .chart .med{opacity:1}.js .plot.in .chart circle.dot{opacity:1}
+.js .pipe li{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease,background .4s}.js .pipe.in li{opacity:1;transform:none}
+.js h1 span,.js h1 em{display:block;opacity:0;transform:translateY(24px);animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}.js h1 em{animation-delay:.18s}
+@keyframes up{to{opacity:1;transform:none}}
+@media (max-width:880px){.hero{grid-template-columns:1fr;gap:34px}header{padding:44px 0 40px}nav .brand{display:none}nav ul{margin:0}.pipe{grid-template-columns:repeat(2,1fr)}section{padding:54px 0 20px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv,.js .pipe li,.js h1 span,.js h1 em{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}.js .plot .chart *{opacity:1!important;transform:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<p class="kicker">CS 566 · Computer Vision · UW-Madison · Fall 2026</p>
-<h1>Basketball Foul Detection</h1>
-<p class="sub">Who moved into whom, and did the fall start before the contact? Measuring contact plays from one camera.</p>
-<p class="byline"><strong>Jeremy Xiang</strong>, <strong>Arsalan Ahmad</strong>, <strong>Pranit Reddy</strong>, <strong>Aaron Yan</strong></p>
-</div></header>
-<nav><ul>
+<div id="bar"></div>
+<nav><div class="in"><a class="brand" href="#top">Foul <em>Detection</em></a><ul>
 <li><a href="#short">Summary</a></li><li><a href="#motivation">Motivation</a></li><li><a href="#approach">Approach</a></li><li><a href="#implementation">Implementation</a></li><li><a href="#results">Results</a></li><li><a href="#problems">Problems</a></li><li><a href="#reports">Reports</a></li><li><a href="#code">Code</a></li><li><a href="#presentation">Presentation</a></li>
-</ul></nav>
+</ul></div></nav>
+<header id="top"><div class="hero">
+<div>
+<p class="kicker">CS 566 · Computer Vision · UW-Madison · Fall 2026</p>
+<h1><span>Knocked down,</span><em>or fell down?</em></h1>
+<p class="sub">Basketball foul detection from one camera. We measure who moved into whom, and whether the fall started before the contact.</p>
+<p class="byline"><strong>Jeremy Xiang</strong>, <strong>Arsalan Ahmad</strong>, <strong>Pranit Reddy</strong>, <strong>Aaron Yan</strong></p>
+<div class="btns"><a class="btn primary" href="#results">See the results</a><a class="btn" href="https://github.com/Jeremy-Xiang/basketball-foul-detection">Code</a></div>
+</div>
+<div class="player" data-play="flop" data-hero="1"><canvas width="1200" height="800" aria-label="Stick-figure replay of a real NBA play the league ruled a flop, drawn from pose data"></canvas>
+<div class="meta"><span><b>A real play</b>, redrawn from pose data</span><span>League ruling: <b>flop</b></span><span class="g">velocity change 108 ms before first touch</span></div></div>
+</div></header>
 <main class="wrap">
 
 <section id="short"><h2>The short version</h2>
@@ -161,8 +193,8 @@ footer{padding:28px 0 50px;color:var(--muted);font-size:14px}
 <div class="stat"><b>98%</b><span>of contact events found, with the right pair every time</span></div>
 <div class="stat"><b>0.03</b><span>mean error on the reaction / closing ratio</span></div>
 </div>
-<figure><img src="results/synthetic/noise_sweep.png" alt="Measurement error against pose noise at 30 and 60 fps"><figcaption>Error against pose noise. The 30 and 60 fps curves coincide: latency accuracy is limited by how precisely first touch can be located, which depends on pose noise and not on frame rate.</figcaption></figure>
-<figure><img src="results/synthetic/camera_sweep.png" alt="Effect of camera pan on the initiator feature and on latency"><figcaption>What a panning camera does. Without stabilisation, a 300 px/s pan drops the who-closed-the-gap sign from 100% to 71% correct, because the pan adds the same velocity to both players. Reaction latency barely moves. On broadcast footage, timing is the feature to trust.</figcaption></figure>
+<figure class="pl"><img class="plotimg" src="results/synthetic/noise_sweep.png" alt="Measurement error against pose noise at 30 and 60 fps"><figcaption>Error against pose noise. The 30 and 60 fps curves coincide: latency accuracy is limited by how precisely first touch can be located, which depends on pose noise and not on frame rate.</figcaption></figure>
+<figure class="pl"><img class="plotimg" src="results/synthetic/camera_sweep.png" alt="Effect of camera pan on the initiator feature and on latency"><figcaption>What a panning camera does. Without stabilisation, a 300 px/s pan drops the who-closed-the-gap sign from 100% to 71% correct, because the pan adds the same velocity to both players. Reaction latency barely moves. On broadcast footage, timing is the feature to trust.</figcaption></figure>
 <p>We then ran the whole pipeline on rendered video, with the real cut detector, stabiliser and tracker and only the pose network simulated: 24 plays with a mean pan of 125 px/s. Every contact event was found, the correct pair was chosen every time, no track fragmented, and latency error was 16 ms.</p>
 <div class="grid3">
 <figure><video controls muted loop playsinline preload="metadata" src="results/demo/defense_initiated.mp4"></video><figcaption><strong>Defender closes the gap.</strong> Reaction follows contact.</figcaption></figure>
@@ -170,8 +202,8 @@ footer{padding:28px 0 50px;color:var(--muted);font-size:14px}
 <figure><video controls muted loop playsinline preload="metadata" src="results/demo/embellished.mp4"></video><figcaption><strong>Embellished.</strong> The reaction starts before first touch and exceeds the closing speed.</figcaption></figure>
 </div>
 <div class="grid2">
-<figure><img src="results/demo/defense_initiated_timeline.png" alt="Timeline of a genuine contact"><figcaption>Genuine contact: the velocity change comes after first touch.</figcaption></figure>
-<figure><img src="results/demo/embellished_timeline.png" alt="Timeline of an embellished contact"><figcaption>Embellished: the velocity change comes first.</figcaption></figure>
+<figure class="pl"><img class="plotimg" src="results/demo/defense_initiated_timeline.png" alt="Timeline of a genuine contact"><figcaption>Genuine contact: the velocity change comes after first touch.</figcaption></figure>
+<figure class="pl"><img class="plotimg" src="results/demo/embellished_timeline.png" alt="Timeline of an embellished contact"><figcaption>Embellished: the velocity change comes first.</figcaption></figure>
 </div>
 <p class="sans" style="font-size:14px;color:var(--muted)">The videos above are simulated stick figures, not NBA footage. They show the pipeline's output format. The simulated classes are separable by construction, so classification accuracy on them (99.9%) is a plumbing check and not a result.</p>
 
@@ -224,12 +256,12 @@ footer{padding:28px 0 50px;color:var(--muted);font-size:14px}
 <p>Our hypothesis predicted flops would show a reaction before contact and a magnitude above 1. Four of the five flops have magnitude above 1, and so do three of the five legal reactions. Two of each have negative latency. The head and wrist medians lean the predicted way (arm fling 1.21 for flops against 0.52, head snap 0.18 against 0.02), but with five clips a side, and one legal reaction at -10.75 that is clearly a tracking error, that's an observation and not evidence.</p>
 
 <h3>7. What the pipeline sees</h3>
-<p>Three real plays, redrawn from the stored poses at half speed. No footage is used. Orange is the player whose motion changed most (the "reactor"), blue is the other player, grey is everyone else. The bar marks first touch and the fitted change of velocity.</p>
-<div class="grid3">
-<figure><video controls muted loop playsinline preload="metadata" src="results/real/replay/flop_shooter.mp4"></video><figcaption><strong>Ruled a flop by the shooter.</strong> Velocity change 108 ms before first touch, magnitude 7.4, direction -0.97. Everything the hypothesis predicts.</figcaption></figure>
-<figure><video controls muted loop playsinline preload="metadata" src="results/real/replay/blocking.mp4"></video><figcaption><strong>Ruled a blocking foul.</strong> Change 142 ms after touch, magnitude 0.63, direction +0.87. Looks like a real hit.</figcaption></figure>
-<figure><video controls muted loop playsinline preload="metadata" src="results/real/replay/offensive.mp4"></video><figcaption><strong>Ruled an offensive foul.</strong> Change 16 ms before touch, magnitude 3.0. By our numbers this one looks embellished, and it wasn't.</figcaption></figure>
-</div>
+<p>Three real plays, redrawn from the stored poses at half speed. No footage is used. The bar marks first touch and the fitted change of velocity.</p>
+<div class="tabs" role="tablist"><button class="on" data-k="flop">Ruled a flop</button><button data-k="blocking">Ruled a blocking foul</button><button data-k="offensive">Ruled an offensive foul</button></div>
+<div class="player" id="lab" data-play="flop"><canvas width="1200" height="800" aria-label="Stick-figure replay of a real play"></canvas>
+<div class="meta"><span>Latency <b id="m-lat"></b></span><span>Magnitude <b id="m-mag"></b></span><span>Direction <b id="m-dir"></b></span><span>Closing <b id="m-init"></b></span><span id="m-note" class="g"></span></div></div>
+<p class="legend"><span><i style="background:#e8c15c"></i>reactor (motion changed most)</span><span><i style="background:#5fb8d8"></i>other player</span><span><i style="background:#4a5370"></i>everyone else</span><span>Click to pause. Drag the bar to scrub.</span></p>
+<noscript><p>The same three plays as video: <a href="results/real/replay/flop_shooter.mp4">flop</a>, <a href="results/real/replay/blocking.mp4">blocking foul</a>, <a href="results/real/replay/offensive.mp4">offensive foul</a>.</p></noscript>
 <p>The same check on the original frames. Each strip runs from half a second before first touch to 0.6 seconds after.</p>
 <figure><img src="results/real/review/strip1.jpg" alt="Flop by an offensive shooter"><figcaption>League ruling: flop by the offensive shooter. Measured: velocity change 108 ms before first touch.</figcaption></figure>
 <figure><img src="results/real/review/strip2.jpg" alt="Flop by an on-ball defender"><figcaption>League ruling: flop by the on-ball defender. Measured: velocity change 184 ms after first touch, magnitude 0.46. By our features this looks like real contact.</figcaption></figure>
@@ -306,7 +338,77 @@ python -m foulvision.cli pack        # repaired poses around each freeze, into d
 <li>B. Lucas and T. Kanade. An Iterative Image Registration Technique with an Application to Stereo Vision. IJCAI 1981.</li>
 </ol></section>
 </main>
-<footer class="wrap">CS 566 Computer Vision, University of Wisconsin-Madison, Fall 2026.</footer>
+<footer><div class="wrap">CS 566 Computer Vision, University of Wisconsin-Madison, Fall 2026.</div></footer>
 
 
+<script src="results/real/replay/plays.js"></script>
+<script>
+(function(){
+var RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// reveal on scroll
+var targets=[].slice.call(document.querySelectorAll('main section>*:not(.plot):not(.pipe), .plot, .pipe'));
+targets.forEach(function(e){if(!e.classList.contains('plot')&&!e.classList.contains('pipe'))e.classList.add('rv')});
+var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;var e=en.target;e.classList.add('in');io.unobserve(e);
+  if(e.classList.contains('stats'))e.querySelectorAll('b').forEach(count);
+  if(e.classList.contains('plot'))stagger(e);
+  if(e.classList.contains('pipe'))[].forEach.call(e.children,function(li,i){li.style.transitionDelay=(i*90)+'ms'});
+})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+targets.forEach(function(e){io.observe(e)});
+function stagger(p){var i=0;p.querySelectorAll('path.s1,.whisk').forEach(function(b,k){b.style.transitionDelay=(k*110)+'ms'});
+  p.querySelectorAll('circle,.val,.med').forEach(function(c){c.style.transitionDelay=(350+Math.min(i++*14,900))+'ms'})}
+function count(b){if(RM)return;var t=b.textContent,m=t.match(/^([\d,.]+)(.*)$/);if(!m)return;var end=parseFloat(m[1].replace(/,/g,'')),dec=(m[1].split('.')[1]||'').length,comma=m[1].indexOf(',')>=0,t0=performance.now();
+  (function f(now){var k=Math.min((now-t0)/1100,1),v=end*(1-Math.pow(1-k,3));var str=dec?v.toFixed(dec):Math.round(v).toString();if(comma)str=str.replace(/\B(?=(\d{3})+(?!\d))/g,',');b.textContent=str+m[2];if(k<1)requestAnimationFrame(f);else b.textContent=t})(t0)}
+// progress bar + active nav link
+var bar=document.getElementById('bar'),links=[].slice.call(document.querySelectorAll('nav ul a')),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+function onScroll(){var h=document.documentElement,y=h.scrollTop||document.body.scrollTop;bar.style.transform='scaleX('+(y/Math.max(h.scrollHeight-h.clientHeight,1))+')';
+  var cur=0;secs.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<120)cur=i});links.forEach(function(a,i){a.classList.toggle('on',i===cur&&y>200)})}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+// canvas replay of real plays from pose data
+var LIMBS=[[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
+var COL={r:'#e8c15c',o:'#5fb8d8',b:'#3d4662',ink:'#e9edf5',mu:'#8a93a8'};
+function Player(el){var cv=el.querySelector('canvas'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,P,T,f=0,playing=!RM,last=0,hold=0,drag=false,vis=false,self=this;
+  var S=(H-120)/667,OX=(W-1000*S)/2,BY=H-52,BX0=70,BX1=W-70;
+  this.load=function(k){P=window.PLAYS&&window.PLAYS[k];if(!P)return;T=P.kp[0].length;f=0;hold=0;draw()};
+  function pt(n,t,j){var a=P.kp[n][Math.max(0,Math.min(T-1,t))];var x=a[2*j],y=a[2*j+1];return x<0?null:[x*S+OX,y*S+8]}
+  function lerp(n,j){var t=Math.floor(f),u=f-t,a=pt(n,t,j),b=pt(n,t+1,j);if(!a)return b;if(!b)return a;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+  function ctr(n,t){var s=[5,6,11,12].map(function(j){return pt(n,t,j)}).filter(Boolean);if(s.length<2)return null;return[s.reduce(function(a,p){return a+p[0]},0)/s.length,s.reduce(function(a,p){return a+p[1]},0)/s.length]}
+  function skel(n,col,w,al){cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=w;cx.lineCap='round';cx.globalAlpha=al;cx.beginPath();
+    LIMBS.forEach(function(l){var a=lerp(n,l[0]),b=lerp(n,l[1]);if(a&&b){cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1])}});cx.stroke();
+    var h=lerp(n,0);if(h){cx.beginPath();cx.arc(h[0],h[1],Math.max(P.body*S*.05,w*1.2),0,7);cx.fill()}cx.globalAlpha=1}
+  function trail(n,col){cx.strokeStyle=col;cx.lineWidth=2;var t1=Math.floor(f);for(var t=Math.max(1,t1-22);t<=t1;t++){var a=ctr(n,t-1),b=ctr(n,t);if(!a||!b)continue;cx.globalAlpha=.5*(1-(t1-t)/22);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}cx.globalAlpha=1}
+  function bx(t){return BX0+(BX1-BX0)*t/(T-1)}
+  function draw(){if(!P)return;var K=cv.clientWidth&&cv.clientWidth<520?1.9:1;cx.clearRect(0,0,W,H);
+    for(var n=0;n<P.kp.length;n++)if(n!==P.reactor&&n!==P.other)skel(n,COL.b,3,.9);
+    trail(P.other,COL.o);trail(P.reactor,COL.r);skel(P.other,COL.o,7,1);skel(P.reactor,COL.r,7,1);
+    var dt=f-P.tc;if(dt>=0&&dt<14){var a=ctr(P.reactor,Math.floor(f)),b=ctr(P.other,Math.floor(f));if(a&&b){cx.strokeStyle=COL.ink;cx.lineWidth=2.5;cx.globalAlpha=1-dt/14;cx.beginPath();cx.arc((a[0]+b[0])/2,(a[1]+b[1])/2,18+dt*7,0,7);cx.stroke();cx.globalAlpha=1}}
+    cx.font='500 '+Math.round(21*K)+'px "Instrument Sans",system-ui,sans-serif';cx.textBaseline='alphabetic';
+    cx.fillStyle=COL.mu;cx.textAlign='left';cx.fillText((dt/P.fps*1000>=0?'+':'')+Math.round(dt/P.fps*1000)+' MS',BX0,BY-44-14*K);    cx.textAlign='right';cx.fillText(playing?'0.5× SPEED':'PAUSED',BX1,BY-44-14*K);    cx.strokeStyle='rgba(233,237,245,.22)';cx.lineWidth=2;cx.beginPath();cx.moveTo(BX0,BY);cx.lineTo(BX1,BY);cx.stroke();
+    cx.strokeStyle=COL.r;cx.lineWidth=3;cx.beginPath();cx.moveTo(BX0,BY);cx.lineTo(bx(f),BY);cx.stroke();
+    var xc=bx(P.tc),xr=bx(P.tc+P.latency/1000*P.fps);
+    cx.strokeStyle=COL.ink;cx.lineWidth=2.5;cx.beginPath();cx.moveTo(xc,BY-14);cx.lineTo(xc,BY+14);cx.stroke();
+    cx.strokeStyle=COL.r;cx.beginPath();cx.moveTo(xr,BY-14);cx.lineTo(xr,BY+14);cx.stroke();
+    cx.font='500 '+Math.round(17*K)+'px "Instrument Sans",system-ui,sans-serif';cx.fillStyle=COL.ink;cx.textAlign='center';cx.fillText('FIRST TOUCH',xc,BY+22+16*K);
+    cx.fillStyle=COL.r;cx.textAlign=xr<xc?'right':'left';cx.fillText(K>1?'CHANGE':'VELOCITY CHANGE',xr+(xr<xc?-10:10),BY-22);
+    cx.fillStyle=COL.ink;cx.beginPath();cx.arc(bx(f),BY,8,0,7);cx.fill()}
+  function tick(now){if(vis&&playing&&P&&!drag){var d=Math.min((now-last)/1000,.1);if(hold>0)hold-=d;else{f+=d*P.fps*.5;if(f>=T-1){f=T-1;hold=1.1;draw();f=0;last=now;requestAnimationFrame(tick);return}}draw()}last=now;requestAnimationFrame(tick)}
+  function seek(e){var r=cv.getBoundingClientRect(),x=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;f=Math.max(0,Math.min(T-1,(x-BX0)/(BX1-BX0)*(T-1)));hold=0;draw()}
+  function onBar(e){var r=cv.getBoundingClientRect();return((e.touches?e.touches[0].clientY:e.clientY)-r.top)/r.height*H>BY-40}
+  cv.addEventListener('pointerdown',function(e){if(onBar(e)){drag=true;cv.setPointerCapture(e.pointerId);seek(e)}else{playing=!playing;draw()}});
+  cv.addEventListener('pointermove',function(e){if(drag)seek(e)});
+  cv.addEventListener('pointerup',function(){drag=false});cv.addEventListener('pointercancel',function(){drag=false});
+  new IntersectionObserver(function(es){vis=es[0].isIntersecting},{threshold:.15}).observe(cv);
+  this.load(el.dataset.play);if(RM&&P){f=P.tc;draw()}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+  requestAnimationFrame(function(n){last=n;tick(n)});
+}
+var players={};document.querySelectorAll('.player').forEach(function(el){players[el.id||'hero']=new Player(el)});
+var NOTE={flop:'Everything the hypothesis predicts.',blocking:'Looks like a real hit.',offensive:"By our numbers this looks embellished, and it wasn't."};
+function meta(k){var p=window.PLAYS&&window.PLAYS[k];if(!p)return;var s=function(v){return(v>=0?'+':'')+v};
+  document.getElementById('m-lat').textContent=s(Math.round(p.latency))+' ms';document.getElementById('m-mag').textContent=p.mag.toFixed(2);
+  document.getElementById('m-dir').textContent=s(p.dir.toFixed(2));document.getElementById('m-init').textContent=s(p.init.toFixed(2));document.getElementById('m-note').textContent=NOTE[k]}
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});players.lab.load(b.dataset.k);meta(b.dataset.k)})});
+meta('flop');
+})();
+</script>
 </body></html>
