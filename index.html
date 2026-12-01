@@ -76,6 +76,25 @@ pre{background:var(--panel);border:1px solid var(--line);padding:18px;overflow-x
 .player .meta b{color:var(--paper);font-weight:500}.player .meta .g{color:var(--gold)}
 .tabs{display:flex;gap:0;border:1px solid var(--line);border-bottom:0}.tabs button{flex:1;background:none;border:0;border-right:1px solid var(--line);color:var(--muted);font:500 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:13px 8px;cursor:pointer;transition:color .2s,background .2s}.tabs button:last-child{border-right:0}.tabs button.on{color:var(--ink);background:var(--gold)}.tabs button:not(.on):hover{color:var(--paper)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--muted);margin:12px 0 0}.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:7px}
+.chart .s2{fill:#4a5578}.chart .err{stroke:var(--paper);stroke-width:1.5;stroke-linecap:round;opacity:.85}.chart .band{fill:rgba(232,193,92,.09)}
+.js .plot .chart .vbar{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .7s cubic-bezier(.2,.7,.2,1)}.js .plot.in .chart .vbar{transform:none}
+.js .plot .chart path.s2:not(.vbar),.js .plot .chart .err{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.7,.2,1)}.js .plot.in .chart path.s2:not(.vbar),.js .plot.in .chart .err{transform:none}
+.chart path.s2:hover{fill:var(--gold)}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#111a33;border:1px solid var(--line2);color:var(--paper);font-size:12.5px;line-height:1.45;padding:8px 11px;max-width:280px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;box-shadow:0 8px 24px rgba(0,0,0,.45)}#tip.on{opacity:1;transform:none}
+.js .pipe li{cursor:pointer}.pipe li.on{background:rgba(232,193,92,.09)}.pipe li.on b{color:var(--gold)}.pipe li:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.pipe-detail{display:none;border:1px solid var(--line);border-top:0;margin:-31px 0 30px;padding:20px 22px;background:var(--panel);min-height:112px}.js .pipe-detail{display:block}.js .pipe-table{display:none}
+.pipe-detail .k{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}.pipe-detail p{margin:0;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sim{border:1px solid var(--line);background:var(--panel);margin:26px 0}.sim canvas{display:block;width:100%;height:auto}
+.sim .ctl{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;padding:18px 20px 20px;border-top:1px solid var(--line)}
+.sim label{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.sim label b{color:var(--paper);font-weight:500;float:right;letter-spacing:.06em}
+.sim input[type=range]{width:100%;margin:12px 0 0;accent-color:var(--gold)}
+.sim .verdict{grid-column:1/-1;font:400 22px/1.3 var(--serif);color:var(--paper);min-height:58px;transition:color .2s}.sim .verdict small{display:block;font:400 13px/1.5 var(--sans);color:var(--muted);margin-top:6px}
+.sim .verdict.bad{color:var(--gold)}
+.speeds{margin-left:auto;display:flex;gap:6px}.speeds button{background:none;border:1px solid var(--line2);color:var(--muted);font:500 10.5px var(--sans);letter-spacing:.1em;padding:3px 8px;cursor:pointer;transition:all .15s}.speeds button.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}.speeds button:not(.on):hover{color:var(--paper);border-color:var(--paper)}
+.stat{transition:background .25s}.stat:hover{background:rgba(233,237,245,.03)}
+figure img:not(.plotimg){transition:transform .35s ease,border-color .25s}figure img:not(.plotimg):hover{border-color:var(--line2)}
+@media (max-width:640px){.sim .ctl{grid-template-columns:1fr}}
 footer{padding:44px 0 64px;color:var(--muted);font-size:12px;letter-spacing:.08em;border-top:1px solid var(--line);margin-top:60px}
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.js .rv.in{opacity:1;transform:none}
 .js .plot .chart path.s1,.js .plot .chart .whisk{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -85,7 +104,7 @@ footer{padding:44px 0 64px;color:var(--muted);font-size:12px;letter-spacing:.08e
 .js h1 span,.js h1 em{display:block;opacity:0;transform:translateY(24px);animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}.js h1 em{animation-delay:.18s}
 @keyframes up{to{opacity:1;transform:none}}
 @media (max-width:880px){.hero{grid-template-columns:1fr;gap:34px}header{padding:44px 0 40px}nav .brand{display:none}nav ul{margin:0}.pipe{grid-template-columns:repeat(2,1fr)}section{padding:54px 0 20px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv,.js .pipe li,.js h1 span,.js h1 em{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}.js .plot .chart *{opacity:1!important;transform:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv,.js .pipe li,.js h1 span,.js h1 em,.pipe-detail p{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}.js .plot .chart *{opacity:1!important;transform:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -111,6 +130,7 @@ footer{padding:44px 0 64px;color:var(--muted);font-size:12px;letter-spacing:.08e
 <p>We built a pipeline that takes one broadcast clip of a contact play and measures who closed the gap, when the fallen player's motion changed relative to first touch, and whether that change matches the hit.</p>
 <p>The measuring works. On simulated collisions with known answers, reaction timing is off by 8.6 ms at 30 fps.</p>
 <p>The idea did not hold up on real footage. On 200 NBA teaching clips with the league's own rulings, the measurements could not tell an offensive foul from a defensive one: 51% balanced accuracy, where a coin flip gets 50%. We report that as the result.</p>
+<p>Two smaller things did come out. The four features beat a classifier trained on the raw poses, and on foul versus legal contact they reach 63% with an interval that clears chance. That's weak evidence, and we say why below.</p>
 </div>
 </section>
 
@@ -135,13 +155,21 @@ footer{padding:44px 0 64px;color:var(--muted);font-size:12px;letter-spacing:.08e
 <tr><td><strong>Reaction magnitude</strong></td><td>How big was the change compared with the closing speed? A collision cannot return more than it was given, so values above 1 mean he added energy.</td><td>ratio</td></tr>
 <tr><td><strong>Direction consistency</strong></td><td>Did he move the way the contact pushed him?</td><td>cosine</td></tr>
 </tbody></table></div>
+<h3>Try the hypothesis</h3>
+<p>This is a toy version of the idea, not real data. The blue player runs into the gold one. Move the sliders to change when the gold player starts to move and how hard he goes flying.</p>
+<div class="sim" id="sim"><canvas width="1200" height="430" aria-label="Animation of two stick figures colliding, controlled by the sliders below"></canvas>
+<div class="ctl">
+<label>Reaction starts <b id="sim-lat-o"></b><input type="range" id="sim-lat" min="-250" max="250" step="10" value="120" aria-label="When the reaction starts, in milliseconds relative to first touch"></label>
+<label>Reaction size <b id="sim-mag-o"></b><input type="range" id="sim-mag" min="0.2" max="3" step="0.1" value="0.7" aria-label="Reaction size as a multiple of the closing speed"></label>
+<div class="verdict" id="sim-v" aria-live="polite"></div>
+</div></div>
 <h3>Why none of them is in metres</h3>
 <p>Our proposal planned to lift pose to 3D and measure closing speed in metres per second. That does not work from one camera, for two independent reasons we found during the mid-term period. Monocular 3D lifters such as MotionBERT output root-relative, scale-normalised skeletons one person at a time, so two players never share a coordinate frame. And the only published basketball court-registration system (KaliCalib) has a mean reprojection error of 1.27 m, which swamps any velocity estimate built on it.</p>
 <p>So every feature was reformulated to need no calibration. Lengths are measured in the players' own body heights. Latency is pure time. The other three are a sign, a ratio and an angle.</p>
 </section>
 
 <section id="implementation"><h2>Implementation</h2>
-<p>About 2,200 lines of Python in the <code>foulvision</code> package. Each stage is its own module with a command-line entry point. Only the first stage needs a GPU.</p>
+<p>About 2,200 lines of Python in the <code>foulvision</code> package. Each stage is its own module with a command-line entry point. Only the first stage needs a GPU. Click a stage to see how it works.</p>
 <ol class="pipe">
 <li class="gpu"><b>Pose</b>RTMO finds 17 keypoints on every player in every frame.</li>
 <li><b>Stabilise</b>Background flow cancels the camera's pan and zoom.</li>
@@ -152,7 +180,8 @@ footer{padding:44px 0 64px;color:var(--muted);font-size:12px;letter-spacing:.08e
 <li><b>Fit reaction</b>Constant velocity plus one change. The change time is the reaction.</li>
 <li><b>Abstain</b>Declines plays where the torsos are hidden or no change is found.</li>
 </ol>
-<div class="scroll"><table>
+<div class="pipe-detail" aria-live="polite"><p class="k"></p><p class="d"></p></div>
+<div class="pipe-table"><div class="scroll"><table>
 <thead><tr><th>Stage</th><th>How it works</th></tr></thead><tbody>
 <tr><td>Pose</td><td>RTMO, a one-stage multi-person model, run through <code>rtmlib</code> on ONNX Runtime. One-stage matters here: top-down models crop each player first, and when two players overlap the crop contains both.</td></tr>
 <tr><td>Stabilise</td><td>Shi-Tomasi corners on the background, tracked with pyramidal Lucas-Kanade flow with people masked out. A similarity transform is fit with RANSAC and chained within each shot. Cuts are detected from HSV histogram correlation.</td></tr>
@@ -162,7 +191,7 @@ footer{padding:44px 0 64px;color:var(--muted);font-size:12px;letter-spacing:.08e
 <tr><td>Find contact</td><td>Nearest upper-body keypoints within 0.15 body heights, with the crossing interpolated to sub-frame precision. The play analysed is the earliest plausible contact between opponents in the 1.3 seconds after the freeze.</td></tr>
 <tr><td>Fit reaction</td><td>Each torso trajectory is fit with constant velocity plus one change of velocity at an unknown time, by grid search with closed-form least squares at each candidate. The player with the larger change is the "reactor".</td></tr>
 <tr><td>Abstain</td><td>A play is dropped when a torso is hidden for more than 30% of the window, when the fitted change sits at the edge of its search range, or when the frames are slow motion.</td></tr>
-</tbody></table></div>
+</tbody></table></div></div>
 <h3>Two details that mattered more than expected</h3>
 <p><strong>The torso centre must never be a plain mean of whatever keypoints are visible.</strong> If one shoulder drops out for a frame, the mean of the remaining three keypoints shifts by about 7% of body height. That reads as a large velocity spike, and it happens exactly when players occlude each other. We use all four torso keypoints or a balanced diagonal, and count subset switches as a quality penalty. Before this fix the reactor was misidentified in 4% of simulated plays, afterwards in none.</p>
 <p><strong>Thresholding acceleration gives biased reaction times.</strong> Our first latency estimator flagged the first frame where the trajectory deviated from a constant-velocity prediction. Its median error was 76 ms with a 40 ms bias toward "early", which would have manufactured flops. Fitting the whole window with the one-change model cut the error to under 9 ms.</p>
@@ -259,7 +288,7 @@ footer{padding:44px 0 64px;color:var(--muted);font-size:12px;letter-spacing:.08e
 <p>Three real plays, redrawn from the stored poses at half speed. No footage is used. The bar marks first touch and the fitted change of velocity.</p>
 <div class="tabs" role="tablist"><button class="on" data-k="flop">Ruled a flop</button><button data-k="blocking">Ruled a blocking foul</button><button data-k="offensive">Ruled an offensive foul</button></div>
 <div class="player" id="lab" data-play="flop"><canvas width="1200" height="800" aria-label="Stick-figure replay of a real play"></canvas>
-<div class="meta"><span>Latency <b id="m-lat"></b></span><span>Magnitude <b id="m-mag"></b></span><span>Direction <b id="m-dir"></b></span><span>Closing <b id="m-init"></b></span><span id="m-note" class="g"></span></div></div>
+<div class="meta"><span>Latency <b id="m-lat"></b></span><span>Magnitude <b id="m-mag"></b></span><span>Direction <b id="m-dir"></b></span><span>Closing <b id="m-init"></b></span><span id="m-note" class="g"></span><span class="speeds" role="group" aria-label="Playback speed"><button data-s="0.25">0.25×</button><button data-s="0.5" class="on">0.5×</button><button data-s="1">1×</button></span></div></div>
 <p class="legend"><span><i style="background:#e8c15c"></i>reactor (motion changed most)</span><span><i style="background:#5fb8d8"></i>other player</span><span><i style="background:#4a5370"></i>everyone else</span><span>Click to pause. Drag the bar to scrub.</span></p>
 <noscript><p>The same three plays as video: <a href="results/real/replay/flop_shooter.mp4">flop</a>, <a href="results/real/replay/blocking.mp4">blocking foul</a>, <a href="results/real/replay/offensive.mp4">offensive foul</a>.</p></noscript>
 <p>The same check on the original frames. Each strip runs from half a second before first touch to 0.6 seconds after.</p>
@@ -268,11 +297,37 @@ footer{padding:44px 0 64px;color:var(--muted);font-size:12px;letter-spacing:.08e
 <figure><img src="results/real/review/strip4.jpg" alt="Legal reaction"><figcaption>League ruling: legal reaction. Measured: latency +25 ms, magnitude 0.27.</figcaption></figure>
 <figure><img src="results/real/review/strip5.jpg" alt="Post defender sits down on contact"><figcaption>League ruling: not a flop. The pipeline found the pair but declined to measure: the fitted change point sat at the edge of its search window.</figcaption></figure>
 
-<h3>8. Why we think it failed</h3>
+<h3>8. Comparison with a learned baseline</h3>
+<p>Our features are hand-built from a physical model. The obvious alternative is to skip the model and let a classifier learn from the poses. So we trained one on the two players' raw keypoint paths around the contact (12 time steps from half a second before to 0.6 seconds after, positions and frame-to-frame motion, 1,564 numbers per clip, reduced to 20 components, then logistic regression) and compared it with our features on exactly the same clips.</p>
+<p>This comparison uses every clip where a contact was found, including the ones that failed the quality gate, because the learned model has no quality gate. The design was fixed before it was run, and it was run once.</p>
+<div class="scroll"><table>
+<thead><tr><th>Model</th><th class="n">Balanced accuracy</th><th class="n">95% interval</th><th class="n">Points above learned</th></tr></thead><tbody>
+<tr><td colspan="4" style="color:var(--gold);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding-top:18px">Offence vs defence, 99 clips (52 / 47)</td></tr><tr><td>Learned on raw pose sequences</td><td class="n">49%</td><td class="n">40% to 59%</td><td class="n"></td></tr><tr><td>Our four features</td><td class="n">60%</td><td class="n">49% to 69%</td><td class="n">+10 (-2 to +22)</td></tr><tr><td>All 13 features</td><td class="n">50%</td><td class="n">40% to 60%</td><td class="n">+1 (-12 to +14)</td></tr>
+<tr><td colspan="4" style="color:var(--gold);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding-top:18px">Foul vs legal contact, 129 clips (99 / 30)</td></tr><tr><td>Learned on raw pose sequences</td><td class="n">47%</td><td class="n">37% to 56%</td><td class="n"></td></tr><tr><td>Our four features</td><td class="n">63%</td><td class="n">52% to 73%</td><td class="n">+16 (+4 to +28)</td></tr><tr><td>All 13 features</td><td class="n">56%</td><td class="n">46% to 66%</td><td class="n">+9 (-4 to +22)</td></tr>
+</tbody></table></div>
+<div class="plot"><h4>Learned baseline against our four features, same clips</h4><svg viewBox="0 0 720 218" role="img" aria-label="Balanced accuracy of the learned baseline and the four features on the same clips" class="chart" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif,system-ui,sans-serif"><line x1="470.0" x2="470.0" y1="16" y2="184" class="ref"/><text x="470.0" y="11" text-anchor="middle" class="tick">chance (50%)</text><text x="236" y="56" text-anchor="end" class="lab">Foul vs legal contact</text><text x="236" y="72" text-anchor="end" class="tick">129 clips</text><g><title>Foul vs legal contact, Learned on raw poses: 47% (95% interval 37% to 56%), 129 clips</title><path d="M250,26 h202.0 a4,4 0 0 1 4,4 v20 a4,4 0 0 1 -4,4 h-202.0 z" class="s2"/><line x1="413.9" x2="496.4" y1="40.0" y2="40.0" class="err"/></g><text x="506.4" y="44.5" class="val">47%</text><g><title>Foul vs legal contact, Our four features: 63% (95% interval 52% to 73%), 129 clips</title><path d="M250,60 h273.1 a4,4 0 0 1 4,4 v20 a4,4 0 0 1 -4,4 h-273.1 z" class="s1"/><line x1="479.6" x2="569.9" y1="74.0" y2="74.0" class="err"/></g><text x="579.9" y="78.5" class="val">63%</text><text x="236" y="142" text-anchor="end" class="lab">Offence vs defence</text><text x="236" y="158" text-anchor="end" class="tick">99 clips</text><g><title>Offence vs defence, Learned on raw poses: 49% (95% interval 40% to 59%), 99 clips</title><path d="M250,112 h211.4 a4,4 0 0 1 4,4 v20 a4,4 0 0 1 -4,4 h-211.4 z" class="s2"/><line x1="424.2" x2="508.7" y1="126.0" y2="126.0" class="err"/></g><text x="518.7" y="130.5" class="val">49%</text><g><title>Offence vs defence, Our four features: 60% (95% interval 49% to 69%), 99 clips</title><path d="M250,146 h258.2 a4,4 0 0 1 4,4 v20 a4,4 0 0 1 -4,4 h-258.2 z" class="s1"/><line x1="467.0" x2="552.5" y1="160.0" y2="160.0" class="err"/></g><text x="562.5" y="164.5" class="val">60%</text><rect x="250" y="198" width="12" height="12" rx="2" class="s1"/><text x="268" y="208.5" class="tick">Our four features</text><rect x="400" y="198" width="12" height="12" rx="2" class="s2"/><text x="418" y="208.5" class="tick">Learned on raw poses</text><line x1="570" x2="594" y1="204" y2="204" class="err"/><text x="600" y="208.5" class="tick">95% interval</text></svg></div>
+<p class="sans" style="font-size:14px;color:var(--muted)">Five-fold cross-validation, logistic regression throughout, one model per row. The last column is a paired bootstrap over the same clips.</p>
+<p>The learned baseline is at chance on both tasks. That's not surprising with about a hundred clips and 1,564 inputs, but it does mean the answer isn't sitting in the raw poses waiting for a classifier to find it.</p>
+<p>The four features beat it. On foul versus legal they reach 63%, the interval clears 50%, and the gap over the learned model is 16 points with an interval that excludes zero. This is the best result in the project, and it comes with three caveats. It's the fourth way we've cut this task, so one of them clearing 50% is less impressive than it sounds. Adding the other nine features pulls it back to 56%. And 30 legal clips is still a small class. We read it as weak evidence that the physical features carry some signal about whether contact was a foul, and none that they can tell who caused it.</p>
+
+<h3>9. Can it find the foul without being told where?</h3>
+<p>Everything above uses the editors' freeze frame as a pointer: the pipeline looks for a contact right after it. A fair question is whether the pipeline could have found the foul by itself. So we hid the freeze. The pipeline ranked every contact between opponents in the six seconds of play around it, and we checked whether its top choice landed where the editors had pointed (from 0.2 seconds before the freeze to 1.3 seconds of play after).</p>
+<div class="stats">
+<div class="stat"><b>20%</b><span>top choice landed in the editors' window, 192 clips</span></div>
+<div class="stat"><b>21%</b><span>a randomly chosen contact from the same clip</span></div>
+<div class="stat"><b>40%</b><span>the right moment was among its top three</span></div>
+<div class="stat"><b>+1.4 s</b><span>median distance of its top choice from the freeze</span></div>
+</div>
+<div class="plot"><h4>Where its top-ranked contact falls, with the freeze hidden</h4><svg viewBox="0 0 720 234" role="img" aria-label="Histogram of where the pipeline&#x27;s top contact falls relative to the freeze frame" class="chart" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif,system-ui,sans-serif"><rect x="299.2" y="14" width="162.5" height="176" class="band"/><text x="380.4" y="28" text-anchor="middle" class="tick">where the editors pointed</text><line x1="50" x2="700" y1="136.9" y2="136.9" class="grid"/><text x="42" y="140.9" text-anchor="end" class="tick">5</text><line x1="50" x2="700" y1="83.8" y2="83.8" class="grid"/><text x="42" y="87.8" text-anchor="end" class="tick">10</text><line x1="50" x2="700" y1="30.6" y2="30.6" class="grid"/><text x="42" y="34.6" text-anchor="end" class="tick">15</text><path d="M105.2,190 v-18.2 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v18.2 z" class="s2 vbar"><title>-2.00 to -1.75 s from the freeze: 2 clips</title></path><path d="M132.2,190 v-50.1 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v50.1 z" class="s2 vbar"><title>-1.75 to -1.50 s from the freeze: 5 clips</title></path><path d="M159.3,190 v-28.9 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v28.9 z" class="s2 vbar"><title>-1.50 to -1.25 s from the freeze: 3 clips</title></path><path d="M186.4,190 v-92.6 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v92.6 z" class="s2 vbar"><title>-1.25 to -1.00 s from the freeze: 9 clips</title></path><path d="M213.5,190 v-50.1 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v50.1 z" class="s2 vbar"><title>-1.00 to -0.75 s from the freeze: 5 clips</title></path><path d="M240.6,190 v-113.9 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v113.9 z" class="s2 vbar"><title>-0.75 to -0.50 s from the freeze: 11 clips</title></path><path d="M267.7,190 v-50.1 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v50.1 z" class="s2 vbar"><title>-0.50 to -0.25 s from the freeze: 5 clips</title></path><path d="M294.8,190 v-60.8 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v60.8 z" class="s1 vbar"><title>-0.25 to +0.00 s from the freeze: 6 clips</title></path><path d="M321.8,190 v-60.8 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v60.8 z" class="s1 vbar"><title>+0.00 to +0.25 s from the freeze: 6 clips</title></path><path d="M348.9,190 v-60.8 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v60.8 z" class="s1 vbar"><title>+0.25 to +0.50 s from the freeze: 6 clips</title></path><path d="M376.0,190 v-39.5 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v39.5 z" class="s1 vbar"><title>+0.50 to +0.75 s from the freeze: 4 clips</title></path><path d="M403.1,190 v-113.9 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v113.9 z" class="s1 vbar"><title>+0.75 to +1.00 s from the freeze: 11 clips</title></path><path d="M430.2,190 v-92.6 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v92.6 z" class="s1 vbar"><title>+1.00 to +1.25 s from the freeze: 9 clips</title></path><path d="M457.2,190 v-113.9 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v113.9 z" class="s2 vbar"><title>+1.25 to +1.50 s from the freeze: 11 clips</title></path><path d="M484.3,190 v-145.8 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v145.8 z" class="s2 vbar"><title>+1.50 to +1.75 s from the freeze: 14 clips</title></path><path d="M511.4,190 v-82.0 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v82.0 z" class="s2 vbar"><title>+1.75 to +2.00 s from the freeze: 8 clips</title></path><path d="M538.5,190 v-167.0 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v167.0 z" class="s2 vbar"><title>+2.00 to +2.25 s from the freeze: 16 clips</title></path><path d="M565.6,190 v-145.8 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v145.8 z" class="s2 vbar"><title>+2.25 to +2.50 s from the freeze: 14 clips</title></path><path d="M592.7,190 v-82.0 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v82.0 z" class="s2 vbar"><title>+2.50 to +2.75 s from the freeze: 8 clips</title></path><path d="M619.8,190 v-82.0 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v82.0 z" class="s2 vbar"><title>+2.75 to +3.00 s from the freeze: 8 clips</title></path><path d="M646.8,190 v-71.4 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v71.4 z" class="s2 vbar"><title>+3.00 to +3.25 s from the freeze: 7 clips</title></path><path d="M673.9,190 v-39.5 a3,3 0 0 1 3,-3 h19.1 a3,3 0 0 1 3,3 v39.5 z" class="s2 vbar"><title>+3.25 to +3.50 s from the freeze: 4 clips</title></path><line x1="50" x2="700" y1="190" y2="190" class="grid"/><line x1="320.8" x2="320.8" y1="14" y2="194" class="ref"/><text x="104.2" y="208" text-anchor="middle" class="tick">-2 s</text><text x="212.5" y="208" text-anchor="middle" class="tick">-1 s</text><text x="320.8" y="208" text-anchor="middle" class="tick">+0 s</text><text x="429.2" y="208" text-anchor="middle" class="tick">+1 s</text><text x="537.5" y="208" text-anchor="middle" class="tick">+2 s</text><text x="645.8" y="208" text-anchor="middle" class="tick">+3 s</text><text x="320.8" y="226" text-anchor="middle" class="tick">freeze frame</text><text x="700" y="226" text-anchor="end" class="tick">later in the clip</text></svg></div>
+<p>It can't. Its top choice is right 20% of the time (interval 15% to 26%), which is no better than picking one of the clip's contacts at random. The reason shows in the last number: its favourite contact is usually more than a second after the foul. The ranking rewards fast closing and fast motion afterwards, and the most violent contact in a foul clip is often the fall, the scramble for the ball, or players running into each other after the whistle.</p>
+<p>So the pipeline measures a contact well once someone points at it, and can't yet pick the one that matters. That's the same wall we hit on raw broadcast footage, described under Problems.</p>
+
+<h3>10. Why we think it failed</h3>
 <p>The reaction model is too simple for real plays. One change of velocity describes a billiard-ball collision. Real players are already accelerating, cutting and jumping when they're touched, so the fitted change point often marks a voluntary move. In 32 of 139 detected contacts the fit ran to the edge of its search window, meaning no clear change existed.</p>
 <p>The features don't know who has the ball. A blocking foul and a charge differ in whether the defender was set before the shooter started upward, which is about feet, the ball and timing. Our closing-motion feature was meant to stand in for that, and it didn't. Without roles, "the player who moved more" is all the features can say.</p>
 <p>Too few clips survive. 61 of 200 after the second attempt. Occlusion is the main cause: the two players in a foul are, by definition, on top of each other, and that's when a 2D pose model loses a torso.</p>
 <p>We guessed that head and arm motion was the missing piece. We tested it and it wasn't, at least not at this sample size.</p>
+<p>And it can't choose its own contact. With the editors' pointer removed it picks the right moment one time in five.</p>
 </section>
 
 <section id="problems"><h2>Problems encountered</h2>
@@ -286,17 +341,20 @@ footer{padding:44px 0 64px;color:var(--muted);font-size:12px;letter-spacing:.08e
 <p>Looking at annotated frames showed a track starting on one player and ending on his neighbour. In simulation this never happened, because simulated bystanders keep their distance. The second tracking pass with a jersey-colour gate fixed the swaps at the cost of more broken tracks, which is part of why coverage is low.</p>
 <h3>Half the clips had no contact</h3>
 <p>The first run found a contact in only 100 of 200 clips. Counting the rejection reasons showed three causes we could fix (a late freeze, noisy team colours, slow closing speeds), and a fallback rule recovered 39 clips. The other 59 are mostly plays where the two players were already in contact long before the freeze, such as post-ups, so there is no "first touch" to find.</p>
+<h3>Raw broadcast video exists, and we couldn't use it in time</h3>
+<p>Late in the project we found that the league's Last Two Minute reports link a 20-second broadcast clip for every graded play, and that these still work. We indexed six seasons: 2,256 games, 40,174 graded foul calls and no-calls, including 257 whistles on contact fouls that the league later ruled incorrect. That's the label this project wanted from the start.</p>
+<p>We got as far as a test. In five clips the game clock stops 11.0 to 11.2 seconds in, so the whistle is in the same place every time. Run as two tiles per frame, the pose model handles the wide 1080p shots and ignores the crowd. What broke was choosing the two players. In the teaching clips the editors circle them. In raw broadcast there are ten players, three referees and coaches on the sideline, and the report gives only names. Of four test clips we could judge, the pipeline picked a wrong pair in two, once pairing a player with a man standing at the sideline. The code is in <code>foulvision/l2m.py</code> for anyone who wants to continue.</p>
 <h3>Simulation flattered the method</h3>
 <p>Our simulated collisions are rigid figures exchanging momentum, which is the model the features assume. Accuracy there was 99.9%. On real footage it was chance. The simulation validated the arithmetic and told us nothing about whether the model fits basketball.</p>
 <h3>Compute</h3>
 <p>Pose extraction first ran on the CPU by accident, because installing the pose library replaced the GPU build of ONNX Runtime: three clips took 27 minutes. On the GPU the same three took 82 seconds.</p>
 <h3>What we would do next</h3>
-<p>Detect the ball, so the shooter and his upward motion are known and features can be assigned to roles. Test direction consistency on clips we haven't looked at. And get the 87 plays where the league's written review says the favoured player initiated contact, once play-by-play video returns: those are the closest thing to labelled foul baiting that exists.</p>
+<p>Detect the ball. It fixes two things at once: it tells the features who the shooter is, and it tells the pipeline which of ten players the foul is about, which is what stopped us on raw broadcast. Then run the 257 incorrect calls from the Last Two Minute reports against matched correct calls, and test direction consistency there, on clips we haven't looked at.</p>
 </section>
 
 <section id="reports"><h2>Proposal and mid-term report</h2>
 <div class="btns"><a class="btn" href="docs/proposal.pdf">Proposal (Sep 29)</a><a class="btn" href="docs/midterm.pdf">Mid-term report (Oct 29)</a></div>
-<p><strong>How the plan changed.</strong> The proposal promised four features computed from 3D pose in metric units, a three-way classifier (defender-initiated, offence-initiated, embellished) and a comparison against a VARS-style video model. The four features survived, reformulated without metric units. The data source changed twice. The three-way classifier became separate two-way comparisons against the league's own rulings, and none of them beat chance convincingly. The video-model baseline was not run: we ran out of GPU allowance, and with our own method at chance there was nothing to compare it against. After the first full run we added head and wrist features and a recovery rule for missed contacts, fixed in advance and evaluated once.</p>
+<p><strong>How the plan changed.</strong> The proposal promised four features computed from 3D pose in metric units, a three-way classifier (defender-initiated, offence-initiated, embellished) and a comparison against a VARS-style video model. The four features survived, reformulated without metric units. The data source changed twice. The three-way classifier became separate two-way comparisons against the league's own rulings, and none of them beat chance convincingly. The video-model baseline was replaced by a pose-sequence baseline, which runs without a GPU. After the first full run we added head and wrist features and a recovery rule for missed contacts, fixed in advance and evaluated once.</p>
 </section>
 
 <section id="code"><h2>Code</h2>
@@ -307,6 +365,7 @@ python -m pytest -q tests            # 11 tests
 # reproduce every number in section 3 onward. No video, no GPU, about a minute
 python -m foulvision.cli features    # reads data/poses, writes results/real/features.csv
 python -m foulvision.cli report      # metrics.json and figures
+python -m foulvision.cli experiments # learned baseline and contact localisation
 python -m foulvision.cli replay flopping-violation-committed-by-offensive-shooter-2 replay.mp4
 
 # the synthetic validation in section 2
@@ -367,7 +426,8 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 // canvas replay of real plays from pose data
 var LIMBS=[[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
 var COL={r:'#e8c15c',o:'#5fb8d8',b:'#3d4662',ink:'#e9edf5',mu:'#8a93a8'};
-function Player(el){var cv=el.querySelector('canvas'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,P,T,f=0,playing=!RM,last=0,hold=0,drag=false,vis=false,self=this;
+function Player(el){var cv=el.querySelector('canvas'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,P,T,f=0,playing=!RM,last=0,hold=0,drag=false,vis=false,self=this,speed=.5;
+  this.setSpeed=function(v){speed=v;playing=true;draw()};
   var S=(H-120)/667,OX=(W-1000*S)/2,BY=H-52,BX0=70,BX1=W-70;
   this.load=function(k){P=window.PLAYS&&window.PLAYS[k];if(!P)return;T=P.kp[0].length;f=0;hold=0;draw()};
   function pt(n,t,j){var a=P.kp[n][Math.max(0,Math.min(T-1,t))];var x=a[2*j],y=a[2*j+1];return x<0?null:[x*S+OX,y*S+8]}
@@ -383,7 +443,7 @@ function Player(el){var cv=el.querySelector('canvas'),cx=cv.getContext('2d'),W=c
     trail(P.other,COL.o);trail(P.reactor,COL.r);skel(P.other,COL.o,7,1);skel(P.reactor,COL.r,7,1);
     var dt=f-P.tc;if(dt>=0&&dt<14){var a=ctr(P.reactor,Math.floor(f)),b=ctr(P.other,Math.floor(f));if(a&&b){cx.strokeStyle=COL.ink;cx.lineWidth=2.5;cx.globalAlpha=1-dt/14;cx.beginPath();cx.arc((a[0]+b[0])/2,(a[1]+b[1])/2,18+dt*7,0,7);cx.stroke();cx.globalAlpha=1}}
     cx.font='500 '+Math.round(21*K)+'px "Instrument Sans",system-ui,sans-serif';cx.textBaseline='alphabetic';
-    cx.fillStyle=COL.mu;cx.textAlign='left';cx.fillText((dt/P.fps*1000>=0?'+':'')+Math.round(dt/P.fps*1000)+' MS',BX0,BY-44-14*K);    cx.textAlign='right';cx.fillText(playing?'0.5× SPEED':'PAUSED',BX1,BY-44-14*K);    cx.strokeStyle='rgba(233,237,245,.22)';cx.lineWidth=2;cx.beginPath();cx.moveTo(BX0,BY);cx.lineTo(BX1,BY);cx.stroke();
+    cx.fillStyle=COL.mu;cx.textAlign='left';cx.fillText((dt/P.fps*1000>=0?'+':'')+Math.round(dt/P.fps*1000)+' MS',BX0,BY-44-14*K);    cx.textAlign='right';cx.fillText(playing?speed+'× SPEED':'PAUSED',BX1,BY-44-14*K);    cx.strokeStyle='rgba(233,237,245,.22)';cx.lineWidth=2;cx.beginPath();cx.moveTo(BX0,BY);cx.lineTo(BX1,BY);cx.stroke();
     cx.strokeStyle=COL.r;cx.lineWidth=3;cx.beginPath();cx.moveTo(BX0,BY);cx.lineTo(bx(f),BY);cx.stroke();
     var xc=bx(P.tc),xr=bx(P.tc+P.latency/1000*P.fps);
     cx.strokeStyle=COL.ink;cx.lineWidth=2.5;cx.beginPath();cx.moveTo(xc,BY-14);cx.lineTo(xc,BY+14);cx.stroke();
@@ -391,7 +451,7 @@ function Player(el){var cv=el.querySelector('canvas'),cx=cv.getContext('2d'),W=c
     cx.font='500 '+Math.round(17*K)+'px "Instrument Sans",system-ui,sans-serif';cx.fillStyle=COL.ink;cx.textAlign='center';cx.fillText('FIRST TOUCH',xc,BY+22+16*K);
     cx.fillStyle=COL.r;cx.textAlign=xr<xc?'right':'left';cx.fillText(K>1?'CHANGE':'VELOCITY CHANGE',xr+(xr<xc?-10:10),BY-22);
     cx.fillStyle=COL.ink;cx.beginPath();cx.arc(bx(f),BY,8,0,7);cx.fill()}
-  function tick(now){if(vis&&playing&&P&&!drag){var d=Math.min((now-last)/1000,.1);if(hold>0)hold-=d;else{f+=d*P.fps*.5;if(f>=T-1){f=T-1;hold=1.1;draw();f=0;last=now;requestAnimationFrame(tick);return}}draw()}last=now;requestAnimationFrame(tick)}
+  function tick(now){if(vis&&playing&&P&&!drag){var d=Math.min((now-last)/1000,.1);if(hold>0)hold-=d;else{f+=d*P.fps*speed;if(f>=T-1){f=T-1;hold=1.1;draw();f=0;last=now;requestAnimationFrame(tick);return}}draw()}last=now;requestAnimationFrame(tick)}
   function seek(e){var r=cv.getBoundingClientRect(),x=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;f=Math.max(0,Math.min(T-1,(x-BX0)/(BX1-BX0)*(T-1)));hold=0;draw()}
   function onBar(e){var r=cv.getBoundingClientRect();return((e.touches?e.touches[0].clientY:e.clientY)-r.top)/r.height*H>BY-40}
   cv.addEventListener('pointerdown',function(e){if(onBar(e)){drag=true;cv.setPointerCapture(e.pointerId);seek(e)}else{playing=!playing;draw()}});
@@ -409,6 +469,52 @@ function meta(k){var p=window.PLAYS&&window.PLAYS[k];if(!p)return;var s=function
   document.getElementById('m-dir').textContent=s(p.dir.toFixed(2));document.getElementById('m-init').textContent=s(p.init.toFixed(2));document.getElementById('m-note').textContent=NOTE[k]}
 document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});players.lab.load(b.dataset.k);meta(b.dataset.k)})});
 meta('flop');
+
+// chart tooltips
+var tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+document.querySelectorAll('.chart title').forEach(function(t){var p=t.parentNode;p.setAttribute('data-tip',t.textContent);p.setAttribute('tabindex','-1');t.remove()});
+function showTip(e){var el=e.target.closest('[data-tip]');if(!el){tip.classList.remove('on');return}tip.textContent=el.getAttribute('data-tip');tip.classList.add('on');
+  var x=e.clientX+14,y=e.clientY+16,w=tip.offsetWidth,h=tip.offsetHeight;if(x+w>innerWidth-8)x=e.clientX-w-12;if(y+h>innerHeight-8)y=e.clientY-h-12;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'}
+document.querySelectorAll('.chart').forEach(function(c){c.addEventListener('pointermove',showTip);c.addEventListener('pointerleave',function(){tip.classList.remove('on')})});
+addEventListener('scroll',function(){tip.classList.remove('on')},{passive:true});
+
+// pipeline: click a stage for its detail
+(function(){var lis=[].slice.call(document.querySelectorAll('.pipe li')),rows=document.querySelectorAll('.pipe-table tbody tr'),box=document.querySelector('.pipe-detail');if(!box||!lis.length)return;
+  function pick(i){lis.forEach(function(li,k){li.classList.toggle('on',k===i);li.setAttribute('aria-pressed',k===i)});var r=rows[i];if(!r)return;
+    box.querySelector('.k').textContent='0'+(i+1)+'  '+r.cells[0].textContent;var d=box.querySelector('.d');d.innerHTML=r.cells[1].innerHTML;d.style.animation='none';void d.offsetWidth;d.style.animation=''}
+  lis.forEach(function(li,i){li.setAttribute('role','button');li.setAttribute('tabindex','0');li.addEventListener('click',function(){pick(i)});li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}})});pick(0)})();
+
+// playback speed
+document.querySelectorAll('.speeds button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.speeds button').forEach(function(x){x.classList.toggle('on',x===b)});players.lab.setSpeed(parseFloat(b.dataset.s))})});
+
+// toy collision: the hypothesis in one picture
+(function(){var root=document.getElementById('sim');if(!root)return;var cv=root.querySelector('canvas'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,
+  lat=document.getElementById('sim-lat'),mag=document.getElementById('sim-mag'),lo=document.getElementById('sim-lat-o'),mo=document.getElementById('sim-mag-o'),vd=document.getElementById('sim-v');
+  var DUR=3.2,TC=1.5,V=300,GAP=74,GY=300,t=0,last=0,vis=false,BX0=70,BX1=W-70,BY=H-40;
+  function state(tt){var L=+lat.value/1000,M=+mag.value,tr=TC+L,xr0=760,xo=xr0-GAP-V*(TC-tt);if(tt>TC)xo=xr0-GAP+V*.25*(1-Math.exp(-(tt-TC)*3))/3*3;
+    var dv=M*V,xr=xr0,lean=0;if(tt>tr){var u=tt-tr;xr=xr0+dv*(1-Math.exp(-u*2.2))/2.2;lean=Math.min(u*3.2,1)*Math.min(.25+M*.35,1.25)}
+    if(xo>xr-GAP*.55)xo=xr-GAP*.55;return{xo:xo,xr:xr,lean:lean,run:tt<TC?1:Math.exp(-(tt-TC)*4)}}
+  function fig(x,col,lean,phase,run){cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=7;cx.lineCap='round';cx.lineJoin='round';
+    var hipY=GY-78,sx=x+Math.sin(lean)*86,sy=hipY-Math.cos(lean)*86,hx=x+Math.sin(lean)*118,hy=hipY-Math.cos(lean)*118,sw=Math.sin(phase)*26*run;
+    cx.beginPath();cx.moveTo(x,hipY);cx.lineTo(sx,sy);cx.moveTo(x,hipY);cx.lineTo(x+15+sw+Math.sin(lean)*-20,GY-Math.max(0,Math.sin(lean))*30);cx.moveTo(x,hipY);cx.lineTo(x-15-sw+Math.sin(lean)*-34,GY-Math.max(0,Math.sin(lean))*46);
+    var ax=Math.sin(lean)*70;cx.moveTo(sx,sy+8);cx.lineTo(sx+13+ax*.7-sw*.6,sy+66-Math.abs(ax)*1.3);cx.moveTo(sx,sy+8);cx.lineTo(sx-13+ax*1.0+sw*.6,sy+64-Math.abs(ax)*1.6);cx.stroke();cx.beginPath();cx.arc(hx,hy,15,0,7);cx.fill()}
+  function bx(tt){return BX0+(BX1-BX0)*tt/DUR}
+  function draw(){var s=state(t),L=+lat.value/1000,K=cv.clientWidth&&cv.clientWidth<520?1.8:1;cx.clearRect(0,0,W,H);
+    cx.strokeStyle='rgba(233,237,245,.14)';cx.lineWidth=2;cx.beginPath();cx.moveTo(40,GY+4);cx.lineTo(W-40,GY+4);cx.stroke();
+    fig(s.xo,'#5fb8d8',t>TC?-.06:.12,t*13,s.run);fig(s.xr,'#e8c15c',s.lean,0,0);
+    var dt=t-TC;if(dt>=0&&dt<.35){cx.strokeStyle='#e9edf5';cx.lineWidth=2.5;cx.globalAlpha=1-dt/.35;cx.beginPath();cx.arc((s.xo+s.xr)/2,GY-150,14+dt*170,0,7);cx.stroke();cx.globalAlpha=1}
+    cx.strokeStyle='rgba(233,237,245,.22)';cx.lineWidth=2;cx.beginPath();cx.moveTo(BX0,BY);cx.lineTo(BX1,BY);cx.stroke();
+    cx.strokeStyle='#e8c15c';cx.lineWidth=3;cx.beginPath();cx.moveTo(BX0,BY);cx.lineTo(bx(t),BY);cx.stroke();
+    var xc=bx(TC),xr=bx(TC+L);cx.lineWidth=2.5;cx.strokeStyle='#e9edf5';cx.beginPath();cx.moveTo(xc,BY-13);cx.lineTo(xc,BY+13);cx.stroke();cx.strokeStyle='#e8c15c';cx.beginPath();cx.moveTo(xr,BY-13);cx.lineTo(xr,BY+13);cx.stroke();
+    cx.font='500 '+Math.round(16*K)+'px "Instrument Sans",system-ui,sans-serif';cx.textBaseline='alphabetic';cx.fillStyle='#e9edf5';cx.textAlign=L<0?'left':'right';cx.fillText('FIRST TOUCH',xc+(L<0?10:-10),BY-20);
+    cx.fillStyle='#e8c15c';cx.textAlign=L<0?'right':'left';cx.fillText('HE MOVES',xr+(L<0?-10:10),BY-20);cx.fillStyle='#e9edf5';cx.beginPath();cx.arc(bx(t),BY,7,0,7);cx.fill()}
+  function read(){var L=+lat.value,M=+mag.value;lo.textContent=(L===0?'at':Math.abs(L)+' ms '+(L<0?'before':'after'))+' first touch';mo.textContent=M.toFixed(1)+'× the closing speed';
+    var early=L<-30,big=M>1.2,msg=early&&big?"He moves before he's touched, and faster than he was hit.":early?"He moves before he's touched.":big?"He flies off faster than he was hit.":"He moves after the touch, and no faster than the hit.";
+    vd.className='verdict'+(early||big?' bad':'');vd.innerHTML=msg+'<small>'+(early||big?'The hypothesis says: embellished.':'The hypothesis says: real contact.')+' On real clips, this rule did not separate the league\'s rulings.</small>'}
+  function tick(now){if(vis&&!RM){t+=Math.min((now-last)/1000,.05);if(t>DUR)t=0;draw()}last=now;requestAnimationFrame(tick)}
+  [lat,mag].forEach(function(i){i.addEventListener('input',function(){read();if(RM){t=TC+Math.max(+lat.value/1000,0)+.5;draw()}else if(t>TC-.4)t=TC-.9})});
+  new IntersectionObserver(function(es){vis=es[0].isIntersecting},{threshold:.2}).observe(cv);read();t=RM?TC+.6:0;draw();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);requestAnimationFrame(function(n){last=n;tick(n)})})();
 })();
 </script>
 </body></html>

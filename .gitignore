@@ -9,3 +9,5 @@ data/tracks/
 data/tracks2/
 data/rulebook_index.json
 *.mp4.part
+data/l2m_clips/
+data/l2m_poses/

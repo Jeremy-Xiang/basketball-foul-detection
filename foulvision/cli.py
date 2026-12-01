@@ -65,6 +65,101 @@ def cmd_pack(a):
     print(n, "clips packed to", out)
 
 
+def cmd_l2m_run(a):
+    """Last Two Minute clips: fetch each clip, run pose on the window around the whistle, keep only the poses."""
+    from . import l2m, pack, pose
+    out, tmp = Path(a.out), Path(a.tmp)
+    out.mkdir(parents=True, exist_ok=True)
+    tmp.mkdir(parents=True, exist_ok=True)
+    rows = l2m.read_study(a.study)
+    if a.limit:
+        rows = rows[:a.limit]
+    backend = pose.tiled(pose.rtmo_backend(a.mode, a.device), n=a.tiles)
+    done = fail = 0
+    for i, r in enumerate(rows, 1):
+        vid = r["video_id"]
+        dest = out / f"{vid}.npz"
+        if dest.exists() or (out / f"{vid}.failed").exists():
+            continue
+        local = Path(a.clips) / f"{vid}.mp4" if a.clips else None
+        clip = local if local and local.exists() else tmp / f"{vid}.mp4"
+        err = None if clip.exists() else l2m.download(r, clip)
+        try:
+            if err:
+                raise IOError(err)
+            pack.save(dest, *l2m.process(clip, backend))
+            done += 1
+        except Exception as e:  # noqa: BLE001 - one bad clip must not stop a long batch
+            fail += 1
+            (out / f"{vid}.failed").write_text(f"{type(e).__name__} {e}")
+            print("FAILED", vid, type(e).__name__, e)
+        if clip.parent == tmp and clip.exists() and not a.keep_clips:
+            clip.unlink()
+        if i % 10 == 0:
+            print(f"{i}/{len(rows)}  ({done} new, {fail} failed)", flush=True)
+    print("poses on disk:", len(list(out.glob("*.npz"))), "of", len(rows))
+
+
+def cmd_l2m_features(a):
+    from . import l2m, pack
+    rows = []
+    for p in sorted(Path(a.poses).glob("*.npz")):
+        try:
+            rows.append(dict(video_id=p.stem, **l2m.analyse(*pack.load(p))))
+        except Exception as e:  # noqa: BLE001
+            print("FAILED", p.stem, type(e).__name__, e)
+            rows.append(dict(video_id=p.stem, selection="error"))
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    df = pd.DataFrame(rows)
+    df.to_csv(a.out, index=False)
+    print(f"{len(df)} clips;", df.selection.value_counts().to_dict(),
+          "measurable:", int((df.get("measurable", pd.Series(dtype=object)).astype(str) == "True").sum()))
+
+
+def cmd_l2m_check(a):
+    """Pictures for checking a few L2M clips by eye: every skeleton on one full frame, plus the contact strip."""
+    import cv2
+    from . import l2m, pack, viz
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    study = {r["video_id"]: r for r in l2m.read_study(a.study)} if Path(a.study).exists() else {}
+    for p in sorted(Path(a.poses).glob("*.npz")):
+        clip = Path(a.clips) / f"{p.stem}.mp4"
+        if not clip.exists():
+            continue
+        r, info = pack.load(p)
+        row = l2m.analyse(r, info)
+        t = int(row.get("contact_frame", r["raw"].shape[1] * 0.6))
+        cap = cv2.VideoCapture(str(clip))
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(info["keep"][t]))
+        ok, frame = cap.read()
+        cap.release()
+        if ok:
+            pair = (row.get("reactor_track"), row.get("other_track"))
+            for n in range(r["raw"].shape[0]):
+                col = viz.BGR["reactor"] if n == pair[0] else viz.BGR["other"] if n == pair[1] else (255, 255, 255)
+                viz._draw(frame, r["raw"][n, t], col, 3 if n in pair else 2)
+            cv2.imwrite(str(out / f"{p.stem}_frame.jpg"), cv2.resize(frame, (1280, 720)), [cv2.IMWRITE_JPEG_QUALITY, 80])
+        s_ = study.get(p.stem, {})
+        label = f"[{s_.get('decision', '?')}] {s_.get('call_type', '')} {s_.get('committing', '')} on {s_.get('disadvantaged', '')}"
+        if "contact_frame" in row:
+            viz.contact_sheet(clip, r, row, info["keep"], out / f"{p.stem}_strip.jpg", label=label)
+        print(p.stem, label, "|", row["selection"], "| tracks", row["n_tracks"],
+              "| contact %.2f s before whistle" % row["s_before_whistle"] if "s_before_whistle" in row else "")
+
+
+def cmd_experiments(a):
+    from . import experiments
+    res = experiments.run(a.out)
+    loc = res["contact_localisation"]
+    print(f"contact localisation: top choice in the editors' window in {loc['top1_hit']:.0%} of {loc['clips']} clips "
+          f"(a random candidate: {loc['random_candidate_hit']:.0%})")
+    for t, r in res["learned_baseline"].items():
+        if isinstance(r, dict):
+            print(t, "n =", r["n"], {k: round(r[k]["balanced_accuracy"], 3) for k in
+                                     ("learned_pose_sequence", "four_features", "thirteen_features")})
+
+
 def cmd_replay(a):
     """Stick-figure replay of one real play from its stored poses. No video needed."""
     from . import features, pack, viz
@@ -207,6 +302,23 @@ def main(argv=None):
     s = sub.add_parser("pack", help="store repaired poses around each freeze in a compact format")
     s.add_argument("--tracks", default="data/tracks2"); s.add_argument("--out", default="data/poses")
     s.set_defaults(fn=cmd_pack)
+    s = sub.add_parser("l2m-run", help="Last Two Minute clips: download, pose on the whistle window, pack")
+    s.add_argument("--study", default="data/l2m_study_set.csv"); s.add_argument("--out", default="data/l2m_poses")
+    s.add_argument("--clips", default="", help="folder of clips already downloaded (otherwise fetched one by one)")
+    s.add_argument("--tmp", default="/tmp/l2m_clips"); s.add_argument("--limit", type=int, default=0)
+    s.add_argument("--mode", default="balanced"); s.add_argument("--device", default="cuda")
+    s.add_argument("--tiles", type=int, default=2)
+    s.add_argument("--keep-clips", action="store_true", help="do not delete fetched clips (for checking overlays)")
+    s.set_defaults(fn=cmd_l2m_run)
+    s = sub.add_parser("l2m-features", help="contact before the whistle + features for the L2M poses")
+    s.add_argument("--poses", default="data/l2m_poses"); s.add_argument("--out", default="results/l2m/features.csv")
+    s.set_defaults(fn=cmd_l2m_features)
+    s = sub.add_parser("l2m-check", help="overlay pictures for L2M clips that are still on disk")
+    s.add_argument("--poses", default="data/l2m_poses"); s.add_argument("--clips", default="/tmp/l2m_clips")
+    s.add_argument("--study", default="data/l2m_study_set.csv"); s.add_argument("--out", default="results/l2m/check")
+    s.set_defaults(fn=cmd_l2m_check)
+    s = sub.add_parser("experiments", help="contact localisation without the freeze, and the learned baseline")
+    s.add_argument("--out", default="results/real/experiments.json"); s.set_defaults(fn=cmd_experiments)
     s = sub.add_parser("replay", help="stick-figure replay of one real play from the packed poses")
     s.add_argument("video_id"); s.add_argument("out"); s.add_argument("--poses", default="data/poses")
     s.add_argument("--title", default=""); s.set_defaults(fn=cmd_replay)

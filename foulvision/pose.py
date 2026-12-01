@@ -22,6 +22,39 @@ def rtmo_backend(mode="balanced", device="cuda"):
     return run
 
 
+def tiled(backend, n=2, dup=0.35):
+    """Wrap a backend so it sees the frame as n overlapping square tiles instead of one shrunken picture.
+
+    A 1920x1080 wide shot is scaled to a third before RTMO looks at it, which leaves players about 50 px tall.
+    Two 1080x1080 tiles are scaled to 0.59 instead. People found in both tiles (the overlap) are merged: two
+    detections whose keypoints sit within `dup` body sizes of each other are one person, and the higher-scoring
+    one is kept.
+    """
+    def run(frame):
+        h, w = frame.shape[:2]
+        if w <= h or n < 2:
+            return backend(frame)
+        xs = np.linspace(0, w - h, n).round().astype(int)
+        K, S = [], []
+        for x0 in xs:
+            k, s = backend(np.ascontiguousarray(frame[:, x0:x0 + h]))
+            if len(k):
+                k = k.copy()
+                k[..., 0] += x0
+                K.append(k), S.append(s)
+        if not K:
+            return np.zeros((0, 17, 2)), np.zeros((0, 17))
+        K, S = np.concatenate(K), np.concatenate(S)
+        order = np.argsort(-S.mean(1))
+        keep = []
+        for i in order:
+            size = max(np.ptp(K[i, :, 0]), np.ptp(K[i, :, 1]), 1.0)
+            if all(np.linalg.norm(K[i] - K[j], axis=1).mean() > dup * size for j in keep):
+                keep.append(i)
+        return K[keep], S[keep]
+    return run
+
+
 def torso_hist(frame, kp):
     """Hue/saturation histogram of the torso quad: a cheap jersey-colour cue for the tracker."""
     pts = kp[sk.TORSO]
@@ -40,7 +73,7 @@ def torso_hist(frame, kp):
 
 
 def extract(video_path, backend, score_thr=0.3, min_kp=6, stabilise=True, max_frames=None, progress=None,
-            max_seconds=None):
+            max_seconds=None, start_seconds=0.0):
     """Run pose + camera stabilisation + tracking over a clip.
 
     Returns a dict:
@@ -48,6 +81,7 @@ def extract(video_path, backend, score_thr=0.3, min_kp=6, stabilise=True, max_fr
       raw  [N,T,17,2]  same keypoints in original image coordinates (for drawing)
       sc   [N,T,17]    keypoint confidences (0 = missing)
       fps, shot [T] shot index per frame, inlier [T] camera-motion inlier ratio, cam [T,3,3] frame->shot transform
+      start_frame  index in the video of the first frame processed (start_seconds lets a long clip be windowed)
     """
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
@@ -57,6 +91,10 @@ def extract(video_path, backend, score_thr=0.3, min_kp=6, stabilise=True, max_fr
         fps = 30.0
     if max_seconds:
         max_frames = int(round(max_seconds * fps))
+    start_frame = int(round(start_seconds * fps))
+    for _ in range(start_frame):   # decode-and-drop is slower than seeking but lands on the exact frame
+        if not cap.grab():
+            break
     tracker = Tracker()
     prev_gray = prev_sig = None
     prev_boxes = []
@@ -68,7 +106,10 @@ def extract(video_path, backend, score_thr=0.3, min_kp=6, stabilise=True, max_fr
         ok, frame = cap.read()
         if not ok or (max_frames and t >= max_frames):
             break
+        sc_f = 0.5 if frame.shape[1] > 1300 else 1.0   # camera motion does not need 1080p
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        if sc_f != 1.0:
+            gray = cv2.resize(gray, None, fx=sc_f, fy=sc_f, interpolation=cv2.INTER_AREA)
         sig = stab.hist_signature(frame)
         inl = 1.0
         if prev_gray is not None:
@@ -77,7 +118,8 @@ def extract(video_path, backend, score_thr=0.3, min_kp=6, stabilise=True, max_fr
                 M_acc = np.eye(3)
                 tracker.cut()
             elif stabilise:
-                M, inl = stab.frame_motion(prev_gray, gray, prev_boxes)
+                M, inl = stab.frame_motion(prev_gray, gray, [np.asarray(b) * sc_f for b in prev_boxes])
+                M[:2, 2] /= sc_f   # motion was estimated on a reduced frame: put the translation back in pixels
                 M_acc = M_acc @ M
         kps, scs = backend(frame)
         dets = []
@@ -98,7 +140,8 @@ def extract(video_path, backend, score_thr=0.3, min_kp=6, stabilise=True, max_fr
             progress(t)
     cap.release()
     out = tracker.export(t)
-    out.update(fps=float(fps), shot=np.array(shots), inlier=np.array(inliers), cam=np.array(cams))
+    out.update(fps=float(fps), shot=np.array(shots), inlier=np.array(inliers), cam=np.array(cams),
+               start_frame=start_frame)
     return out
 
 

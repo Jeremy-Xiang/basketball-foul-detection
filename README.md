@@ -19,7 +19,10 @@ The measuring works. The idea didn't hold up on real footage.
 | Clips where a contact was found | 139 |
 | Clips that passed the quality gate | 61 |
 | Offensive foul vs defensive foul, balanced accuracy | 51% (chance is 50%) |
-| Foul vs legal contact, balanced accuracy | 65%, interval 51% to 80%, not claimed |
+| Foul vs legal contact, measured clips only | 65%, interval 51% to 80%, not claimed |
+| Foul vs legal contact, all 129 clips with a contact, four features | 63%, interval 52% to 73% |
+| Same clips, classifier trained on raw pose sequences | 47% (chance) |
+| Finds the foul with the freeze frame hidden | 20% (a random contact: 21%) |
 
 One feature leans the right way: whether the player moved in the direction he was pushed. He moved against the push in 19% of fouls, 50% of legal contacts and 4 of 5 flops. That's one of 13 features at p = 0.04 uncorrected, found after looking, so it's a lead to test on new clips and not a finding.
 
@@ -32,6 +35,7 @@ python -m pytest -q tests
 # every real-footage number, from the stored poses. No video, no GPU, about a minute
 python -m foulvision.cli features
 python -m foulvision.cli report
+python -m foulvision.cli experiments
 python scripts/page_charts.py
 
 # stick-figure replay of any clip in data/poses
@@ -80,7 +84,12 @@ index.html         the project page
 
 No NBA video is in this repository. Clip addresses are in `data/study_set.csv`.
 
+`foulvision/l2m.py` and `colab_l2m.ipynb` are an unfinished extension to raw broadcast clips from the NBA's Last Two Minute reports (257 incorrect foul calls across six seasons). Pose works on them. Choosing the right two players doesn't yet.
+
 ## Limits
+
+The pipeline needs to be told where the foul is. With the editors' freeze frame hidden it picks the right moment 20% of the time.
+
 
 Only 61 of 200 clips could be measured, mostly because the two players in a foul hide each other. The features don't know who has the ball. The reaction model assumes a player moves at constant velocity until he's hit, and basketball players don't. The simulator assumes the same model the features do, so its 99.9% accuracy says the arithmetic is right and nothing about basketball.
 

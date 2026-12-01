@@ -150,3 +150,18 @@ def test_limb_features_see_a_thrown_head_and_arms():
     thrown = features.limb_features(k, sk.center(k), i_c, fps)
     assert abs(still["head_snap"]) < 1e-6 and abs(still["arm_fling"]) < 1e-6
     assert thrown["head_snap"] > 0.1 and thrown["arm_fling"] > 1.0 and thrown["arms_up"] > 0.4
+
+
+def test_tiled_backend_merges_a_person_seen_in_both_tiles():
+    from foulvision import pose
+
+    def backend(tile):   # one person at x = 900..940 of the full 1920 frame, visible in both 1080-wide tiles
+        x0 = 0 if tile[0, 0, 0] == 0 else 840
+        k = np.zeros((1, 17, 2))
+        k[0, :, 0] = np.linspace(900, 940, 17) - x0
+        k[0, :, 1] = np.linspace(300, 460, 17)
+        return k, np.full((1, 17), 0.9 if x0 == 0 else 0.8)
+    frame = np.zeros((1080, 1920, 3), np.uint8)
+    frame[:, 840:] = 1
+    K, S = pose.tiled(backend, 2)(frame)
+    assert K.shape == (1, 17, 2) and abs(K[0, 0, 0] - 900) < 1e-6 and S[0, 0] == 0.9

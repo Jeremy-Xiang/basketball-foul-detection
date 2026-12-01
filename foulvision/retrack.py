@@ -84,6 +84,8 @@ def retrack(tr, video, max_age=12, min_len=6):
     raw_all, sc_all, cam_old, shot_old = tr["raw"], tr["sc"], tr["cam"], tr["shot"]
     T = raw_all.shape[1]
     cap = cv2.VideoCapture(str(video))
+    for _ in range(int(tr.get("start_frame", 0))):   # tracks made from a window of the clip
+        cap.grab()
     step = [np.eye(3)] + [np.linalg.inv(cam_old[t - 1]) @ cam_old[t] if shot_old[t] == shot_old[t - 1] else np.eye(3)
                           for t in range(1, T)]
     active, done = [], []
@@ -140,4 +142,4 @@ def retrack(tr, video, max_age=12, min_len=6):
         kp[n, f], raw[n, f], sc[n, f] = np.array(k.kp), np.array(k.raw), np.array(k.sc)
     col = np.array([k.col if k.col is not None else [np.nan] * 3 for k in tracks], float).reshape(N, 3)
     return dict(kp=kp, raw=raw, sc=sc, fps=float(tr["fps"]), shot=np.array(shots), inlier=tr["inlier"][:T].copy(),
-                cam=np.array(cams), col=col)
+                cam=np.array(cams), col=col, start_frame=int(tr.get("start_frame", 0)))
